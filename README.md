@@ -1,39 +1,61 @@
 # Brazil Credit Intelligence
 
-Estudo de ponta a ponta sobre o crédito agregado no Brasil. O projeto transforma séries mensais do Banco Central em tabelas analíticas, avalia a previsão de carteira e apresenta os resultados em uma API e em um relatório Power BI.
+**Painel de crédito para uma instituição financeira fictícia.** Mostra como evoluem o saldo da carteira e as condições do crédito no Brasil a partir de dados públicos do Banco Central.
 
-[Começar pela demonstração](docs/REPRODUCAO.md) · [Abrir os notebooks](notebooks/README.md) · [Explorar os componentes](docs/COMPONENTES.md) · [Histórico do projeto](docs/HISTORICO.md)
+[Como rodar](#como-rodar) · [Notebooks](notebooks/README.md) · [Componentes e código](docs/COMPONENTES.md)
+
+## O problema
+
+Como acompanhar a carteira de crédito brasileira mês a mês e avaliar se um modelo melhora a previsão do saldo total nos próximos três meses?
+
+As séries do **SGS** descrevem o saldo e as condições de crédito. Os dados agregados do **SCR** ajudam a avaliar a cobertura e a qualidade dos recortes. Como as fontes têm unidades, granularidades e calendários diferentes, o projeto mantém a competência, o recorte e a origem visíveis em cada produto analítico.
+
+## A solução em uma imagem
+
+![Página Visão geral do relatório Power BI, com o saldo da carteira, sua evolução e as condições do crédito.](docs/assets/dashboard/02-market-overview.png)
+
+A página reúne o saldo na competência selecionada, a variação em 12 meses e indicadores de inadimplência e juros. A captura mostra o relatório implementado no Power BI com os dados históricos do estudo.
 
 ## Arquitetura
 
-![Diagrama da arquitetura. Dados SGS e SCR do Banco Central passam por Bronze em Python e JSON, Silver em Parquet e Gold em dbt e DuckDB. O Airflow orquestra as etapas. Os produtos abastecem notebooks e MLflow, FastAPI e, pelo Azure Blob, Power BI.](docs/assets/infrastructure/credit-pipeline.gif)
+![Pipeline animado. Dados SGS e SCR entram nas camadas Bronze, Silver e Gold. O Airflow orquestra as etapas e os produtos abastecem notebooks, MLflow, FastAPI e Power BI.](docs/assets/infrastructure/credit-pipeline.gif)
 
-[Versão estática](docs/assets/infrastructure/credit-pipeline.png) · [Diagramas Mermaid e orquestração](docs/architecture/PIPELINE.md)
+A **Bronze** guarda o JSON de origem. A **Silver** valida contratos e gera Parquet. A **Gold** materializa tabelas analíticas com dbt e DuckDB. O Airflow coordena o processamento local, e o Power BI consome snapshots armazenados no Azure Blob. [Diagrama estático](docs/assets/infrastructure/credit-pipeline.png) · [DAGs e fluxo de dados](docs/architecture/PIPELINE.md)
 
-O processamento é local e mensal. Bronze preserva as respostas de origem, Silver valida os contratos e Gold organiza as tabelas de consumo. Os manifests registram competências, versões e hashes.
+## Como rodar
 
-## Código e documentação
+**Ambiente validado** · Windows x64, PowerShell, Git e CPython 3.14.0 de 64 bits com o launcher `py`. A instalação baixa dependências do PyPI. A demonstração usa uma observação sintética e roda sem Azure, Docker ou credenciais.
 
-| Área | Onde explorar |
-| --- | --- |
-| Engenharia de dados | [Coleta SGS e SCR](src/ingestion), [validação](src/validation) e [transformações Silver](src/transformation) |
-| Analytics Engineering | [Modelos dbt SGS](analytics/dbt_sgs) e [modelos dbt SCR](analytics/dbt) |
-| Orquestração | [Três DAGs Airflow](airflow/dags) e [módulos de execução](src/orchestration) |
-| EDA e forecasting | [Dez notebooks](notebooks/README.md), [módulos de forecasting](src/forecasting) e [resultados retrospectivos](docs/DATA_SCIENCE.md) |
-| MLOps e API | [MLflow e empacotamento](src/mlops), [monitoramento](src/monitoring) e [FastAPI](src/api) |
-| Business Intelligence | [Power Query](bi/power_query), [medidas DAX](bi/dax) e [preparação do lote BI](bi/validation) |
-| Qualidade | [Testes](tests) e [guia dos perfis](docs/COMPONENTES.md) |
+```powershell
+git clone https://github.com/thiago9852/brazil-credit-intelligence.git
+Set-Location brazil-credit-intelligence
 
-## Reproduzir o núcleo local
+$work = Join-Path ([System.IO.Path]::GetTempPath()) ("bci-" + [guid]::NewGuid().ToString("N").Substring(0, 12))
+New-Item -ItemType Directory -Path $work | Out-Null
+py -3.14 -m venv "$work/venv"
+$python = Join-Path $work "venv/Scripts/python.exe"
 
-O perfil validado usa **Windows x64 e CPython 3.14.0**. Clone este repositório ou baixe o [ZIP da edição com fixture SGS](https://github.com/thiago9852/brazil-credit-intelligence/releases/tag/v0.1.0). O [guia de reprodução](docs/REPRODUCAO.md) cobre a instalação pelo PyPI e o comando da demonstração.
+& $python -I -m pip --isolated install --index-url https://pypi.org/simple -r requirements-build.txt
+& $python -I -m pip --isolated install --index-url https://pypi.org/simple --require-hashes -r requirements-dev-windows-py314.lock
+& $python -I -m pip check
+& $python -B -m examples.sgs_demo --output "$work/sgs"
+Get-Content -LiteralPath "$work/sgs/summary.json"
+```
 
-O ensaio local processa uma observação sintética do Bronze ao Gold, com **12 modelos dbt e 33 testes dbt aprovados**. A suíte básica tem **77 testes Python**, aprovados nos modos fonte e wheel. O [guia dos componentes](docs/COMPONENTES.md) detalha os requisitos dos serviços e dos notebooks históricos.
+O resumo deve mostrar `dataset: synthetic`, **1 observação, 12 modelos e 33 testes dbt aprovados**. O banco DuckDB fica em `$work/sgs/gold/sgs.duckdb`. [Guia de reprodução e testes](docs/REPRODUCAO.md) · [ZIP da edição com fixture SGS](https://github.com/thiago9852/brazil-credit-intelligence/releases/tag/v0.1.0)
 
-## Evidência de BI
+## Decisões e trade-offs
 
-![Página Visão geral do relatório do Power BI com os indicadores históricos de crédito agregado.](docs/assets/dashboard/02-market-overview.png)
+- **Processamento mensal com entradas versionadas.** A competência orienta o processamento. Cada revisão preservada ocupa espaço, e os manifests com SHA-256 permitem identificar qual versão dos dados deu origem a cada produto.
+- **Modelos dbt separados para SGS e SCR.** Cada fonte mantém seus contratos e regras de agregação. A separação exige dois conjuntos de testes. No painel, o estoque usa o saldo da competência, e as razões são recalculadas com os numeradores e denominadores agregados.
+- **Validação temporal com seleção congelada.** O desenvolvimento usa janelas expansivas e compara os modelos com Naive e Naive sazonal. A seleção fica fixa antes da reserva final. Como as séries podem sofrer revisões, o resultado mede desempenho retrospectivo com a versão dos dados estudada. [Protocolo](docs/DATA_SCIENCE.md) · [Notebooks](notebooks/README.md)
 
-O painel mostra resultados históricos. Os notebooks de forecasting documentam uma avaliação retrospectiva do saldo mensal da carteira, com baselines e horizontes de um a três meses. A avaliação usa dados revisados.
+## Resultados e próximos passos
 
-[Licença MIT](LICENSE) · [Proveniência e fontes do Banco Central](PROVENIENCIA.md)
+1. **Mercado.** Em outubro de 2026, o saldo total da carteira foi de **R$ 7,47 trilhões nominais**, com alta de **7,83% em 12 meses**. A inadimplência SGS era de **5,10%**.
+2. **Forecasting.** Na avaliação retrospectiva de novembro de 2025 a outubro de 2026, o Holt-Winters multiplicativo reduziu o **MAE primário em 68,38%** frente ao Naive. Esse MAE dá o mesmo peso a cada horizonte de um a três meses. [Avaliação final e métricas](docs/DATA_SCIENCE.md)
+3. **Reprodução.** A fixture SGS percorreu Bronze, Silver e Gold. A suíte local passou com **77 testes Python em fonte e 77 via wheel**, além dos **33 testes dbt** da demonstração.
+
+Uma próxima avaliação poderia reconstruir as versões das séries disponíveis em cada origem para medir o efeito das revisões. A validação prospectiva acompanharia novas competências com previsões registradas antes da divulgação do saldo observado. A execução histórica dos notebooks e dos serviços depende dos recursos descritos no [guia dos componentes](docs/COMPONENTES.md).
+
+[Licença MIT](LICENSE) · [Proveniência e fontes do Banco Central](PROVENIENCIA.md) · [Histórico do projeto](docs/HISTORICO.md)
