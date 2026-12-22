@@ -6,9 +6,9 @@ Estudo de ponta a ponta sobre o crédito agregado no Brasil. O projeto transform
 
 ## Arquitetura
 
-![Diagrama da arquitetura. Dados SGS e SCR do Banco Central passam por Bronze em Python e JSON, Silver em Parquet e Gold em dbt e DuckDB. O Airflow orquestra as etapas. Os produtos abastecem notebooks e MLflow, FastAPI e, pelo Azure Blob, Power BI.](docs/assets/infrastructure/credit-pipeline.png)
+![Diagrama da arquitetura. Dados SGS e SCR do Banco Central passam por Bronze em Python e JSON, Silver em Parquet e Gold em dbt e DuckDB. O Airflow orquestra as etapas. Os produtos abastecem notebooks e MLflow, FastAPI e, pelo Azure Blob, Power BI.](docs/assets/infrastructure/credit-pipeline.gif)
 
-[Ver o fluxo animado](docs/assets/infrastructure/credit-pipeline.gif) · [Diagramas Mermaid e orquestração](docs/architecture/PIPELINE.md)
+[Versão estática](docs/assets/infrastructure/credit-pipeline.png) · [Diagramas Mermaid e orquestração](docs/architecture/PIPELINE.md)
 
 O processamento é local e mensal. Bronze preserva as respostas de origem, Silver valida os contratos e Gold organiza as tabelas de consumo. Os manifests registram competências, versões e hashes.
 
