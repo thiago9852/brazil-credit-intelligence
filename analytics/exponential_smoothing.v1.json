@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "baseline": "07e93e4f926ef8f7bc0bca5e1caee41f3f7b7e8ea34bf2f90c1fb6d50ee76ffd",
+ "seasonal_period": 12,
+ "initialization": "estimated",
+ "optimizer": "L-BFGS-B",
+ "atol": 0.000001,
+ "rtol": 0.0000000001,
+ "models": {
+  "ses": [null, false, null],
+  "holt": ["add", false, null],
+  "holt_damped": ["add", true, null],
+  "hw_add": ["add", false, "add"],
+  "hw_mul": ["add", false, "mul"],
+  "hw_damped_add": ["add", true, "add"]
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "source": "SGS",
+  "series": 20539,
+  "snapshot": "e5b839833a2cb484dee514bdabd343b704de665b41f3b2270a3f9273ed6ee584",
+  "manifest_sha256": "9ce18988afdbe7369ea7a35d8b3e2a2dd6cdb42ea93a6cabedff47c73c12cdbf",
+  "product": "mart_sgs_forecast_dataset",
+  "unit": "R$ milhões",
+  "frequency": "MS",
+  "usage": "retrospective_univariate_revised_only",
+  "development": {"start": "2007-03", "end": "2025-10", "count": 224},
+  "reserved": {"start": "2025-11", "end": "2026-10", "count": 12},
+  "horizons": [1, 2, 3],
+  "cv": {"minimum_train": 120, "stride": 1, "comparison_stride": 3, "complete_horizons": true},
+  "final": {"stride": 1, "truncate_at_reserved_end": true, "refit_each_origin": true, "freeze_configuration": true},
+  "seasonal_period": 12,
+  "candidates": ["naive", "seasonal_naive", "ets", "holt_winters", "arima", "sarima"],
+  "selection": {"primary": "mae_equal_horizon", "tie_relative": 0.01, "minimum_paired_win_share": 0.5, "fold_failures_allowed": 0}
+}

@@ -31,5 +31,14 @@ include = ["src", "src.*"]
 "src.orchestration" = ["manifest_policy.v1.json"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = [
+    "tests/integration/test_silver_local.py",
+    "tests/test_scr.py",
+    "tests/unit/test_analytics.py",
+    "tests/unit/test_forecasting_calendar.py",
+    "tests/unit/test_gold.py",
+    "tests/unit/test_manifest_policy.py",
+    "tests/unit/test_sgs.py",
+    "tests/unit/test_silver.py",
+]
 markers = ["integration: usa um container Azure real mediante autorização"]
