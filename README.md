@@ -1,5 +1,7 @@
 # Brazil Credit Intelligence
 
+[![Python](docs/assets/badges/python.png)](src/ingestion) [![Airflow](docs/assets/badges/airflow.png)](airflow/dags) [![dbt](docs/assets/badges/dbt.png)](analytics/dbt_sgs) [![DuckDB](docs/assets/badges/duckdb.png)](analytics/dbt_sgs) [![MLflow](docs/assets/badges/mlflow.png)](src/mlops) [![FastAPI](docs/assets/badges/fastapi.png)](src/api) [![Azure Blob](docs/assets/badges/azure-blob.png)](docs/architecture/PIPELINE.md) [![Power BI](docs/assets/badges/power-bi.png)](bi)
+
 **Painel de crédito para uma instituição financeira fictícia.** Mostra como evoluem o saldo da carteira e as condições do crédito no Brasil a partir de dados públicos do Banco Central.
 
 [Como rodar](#como-rodar) · [Notebooks](notebooks/README.md) · [Componentes e código](docs/COMPONENTES.md)
