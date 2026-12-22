@@ -1,0 +1,155 @@
+// Criar Medidas.
+
+// Controles de integridade
+Registros Avaliacao Final = COUNTROWS(ForecastEvaluation)
+
+Duplicidades Avaliacao Final = COALESCE([Registros Avaliacao Final], 0) - COUNTROWS(SUMMARIZE(ForecastEvaluation, ForecastEvaluation[modelo], ForecastEvaluation[origem], ForecastEvaluation[horizon_key]))
+
+Configuracoes de Desenvolvimento = COUNTROWS(ForecastExperimentInventory)
+
+
+// Mercado de crédito
+Saldo SGS = IF(HASONEVALUE(DimDate[year_month]) && HASONEVALUE(DimSeries[series_code]), SELECTEDVALUE(Stock[value]))
+
+Saldo Total SGS = CALCULATE([Saldo SGS], REMOVEFILTERS(DimSeries), DimSeries[series_code] = 20539)
+
+
+// Evolução temporal
+Crescimento MoM = IF(HASONEVALUE(DimDate[year_month]) && HASONEVALUE(DimSeries[series_code]), SELECTEDVALUE(Stock[mom]))
+
+Crescimento YoY = IF(HASONEVALUE(DimDate[year_month]) && HASONEVALUE(DimSeries[series_code]), SELECTEDVALUE(Stock[yoy]))
+
+
+// Composição da carteira
+Participacao SGS = IF(HASONEVALUE(DimDate[year_month]) && HASONEVALUE(DimSeries[series_code]), SELECTEDVALUE(Stock[share_of_total]))
+
+
+// Condições de crédito
+Taxa de Credito SGS = IF(HASONEVALUE(DimDate[year_month]) && HASONEVALUE(DimSeries[series_code]), SELECTEDVALUE(CreditConditions[rate_decimal]))
+
+
+// Contexto econômico
+Selic Mensal SGS = IF(HASONEVALUE(DimDate[year_month]), CALCULATE(SELECTEDVALUE(EconomicContext[rate_decimal]), KEEPFILTERS(DimSeries[series_code] = 4390)))
+
+IBC Br SGS = IF(HASONEVALUE(DimDate[year_month]), CALCULATE(SELECTEDVALUE(EconomicContext[value]), KEEPFILTERS(DimSeries[series_code] = 24364)))
+
+
+// Avaliação final dos modelos
+MAE Final Agrupado = IF(HASONEVALUE(DimModel[modelo]), CALCULATE(SELECTEDVALUE(ForecastFinalMetrics[mae]), REMOVEFILTERS(DimHorizon), REMOVEFILTERS(DimEvaluationPeriod), REMOVEFILTERS(ForecastFinalMetrics[h]), ForecastFinalMetrics[horizon_key] = "todos", ForecastFinalMetrics[período] = "total"))
+
+MAE Final Primario = IF(HASONEVALUE(DimModel[modelo]), CALCULATE(SELECTEDVALUE(ForecastFinalMetrics[escore_mae]), REMOVEFILTERS(DimHorizon), REMOVEFILTERS(DimEvaluationPeriod), REMOVEFILTERS(ForecastFinalMetrics[h]), ForecastFinalMetrics[horizon_key] = "todos", ForecastFinalMetrics[período] = "total"))
+
+MASE Final =
+VAR Filtrado = ISFILTERED(DimHorizon)
+VAR Chave = SELECTEDVALUE(DimHorizon[horizon_key])
+VAR Horizontes =
+    FILTER(
+        ALL(DimHorizon),
+        DimHorizon[horizon_key] IN {"1", "2", "3"} &&
+        (NOT Filtrado || Chave = "todos" || DimHorizon[horizon_key] = Chave)
+    )
+RETURN
+    IF(
+        NOT Filtrado || HASONEVALUE(DimHorizon[horizon_key]),
+        CALCULATE(
+            IF(
+                HASONEVALUE(ForecastEvaluation[modelo]),
+                AVERAGEX(
+                    FILTER(ForecastEvaluation, ForecastEvaluation[status] = "ok" &&
+                        NOT ISBLANK(ForecastEvaluation[erro_absoluto]) && ForecastEvaluation[escala_mase] > 0),
+                    DIVIDE(ForecastEvaluation[erro_absoluto], ForecastEvaluation[escala_mase])
+                )
+            ),
+            REMOVEFILTERS(DimHorizon),
+            TREATAS(SELECTCOLUMNS(Horizontes, "Chave", DimHorizon[horizon_key]), ForecastEvaluation[horizon_key])
+        )
+    )
+
+
+// Comparação experimental
+MAE Desenvolvimento = IF(HASONEVALUE(DimModel[modelo]) && HASONEVALUE(DimHorizon[horizon_key]) && HASONEVALUE(DimEvaluationPeriod[período]), SELECTEDVALUE(ForecastEligibleMetrics[mae]))
+
+Vitorias vs Naive = IF(HASONEVALUE(DimModel[modelo]) && HASONEVALUE(DimHorizon[horizon_key]) && HASONEVALUE(DimEvaluationPeriod[período]), SELECTEDVALUE(ForecastEligibleMetrics[vitórias_vs_naive]))
+
+
+// Qualidade e governança
+Alertas SCR = SUM(DataQualitySCR[alertas])
+
+Competencias SCR com Registros = COUNTROWS(FILTER(DataCoverageSCR, DataCoverageSCR[registros] > 0))
+
+Series SGS Auditadas = COUNTROWS(DataQualitySGS)
+
+// Complementos implementados no Passo 91
+
+Ultima Competencia Estoque Total = CALCULATE(MAX(Stock[competence]), REMOVEFILTERS(DimSeries), DimSeries[series_code] = 20539, KEEPFILTERS(NOT ISBLANK(Stock[value])))
+
+Saldo Total Ultima Competencia = VAR Mes = [Ultima Competencia Estoque Total]
+RETURN IF(NOT ISBLANK(Mes), CALCULATE([Saldo Total SGS], KEEPFILTERS(DimDate[date] = Mes)))
+
+MoM Total Ultima Competencia = VAR Mes = [Ultima Competencia Estoque Total]
+RETURN IF(NOT ISBLANK(Mes), CALCULATE([Crescimento MoM], KEEPFILTERS(DimDate[date] = Mes), REMOVEFILTERS(DimSeries), DimSeries[series_code] = 20539))
+
+YoY Total Ultima Competencia = VAR Mes = [Ultima Competencia Estoque Total]
+RETURN IF(NOT ISBLANK(Mes), CALCULATE([Crescimento YoY], KEEPFILTERS(DimDate[date] = Mes), REMOVEFILTERS(DimSeries), DimSeries[series_code] = 20539))
+
+Ultima Competencia Condicao = IF(HASONEVALUE(DimSeries[series_code]), CALCULATE(MAX(CreditConditions[competence]), KEEPFILTERS(NOT ISBLANK(CreditConditions[rate_decimal]))))
+
+Taxa Ultima Competencia = VAR Mes = [Ultima Competencia Condicao]
+RETURN IF(NOT ISBLANK(Mes), CALCULATE([Taxa de Credito SGS], KEEPFILTERS(DimDate[date] = Mes)))
+
+Crescimento YTD SGS = VAR Mes = SELECTEDVALUE(DimDate[year_month])
+VAR Atual = [Saldo SGS]
+VAR DataBase = DATE(YEAR(MAX(DimDate[date])) - 1, 12, 1)
+VAR Base = CALCULATE([Saldo SGS], REMOVEFILTERS(DimDate), DimDate[date] = DataBase)
+RETURN IF(NOT ISBLANK(Mes) && NOT ISBLANK(Atual) && NOT ISBLANK(Base) && Base <> 0, DIVIDE(Atual, Base) - 1)
+
+Residuo SGS Clientes = IF(HASONEVALUE(DimDate[year_month]), SELECTEDVALUE(Reconciliation[client_residual]))
+
+Residuo SGS Recursos = IF(HASONEVALUE(DimDate[year_month]), SELECTEDVALUE(Reconciliation[resource_residual]))
+
+Variacao MoM Credito pp = IF(HASONEVALUE(DimDate[year_month]) && HASONEVALUE(DimSeries[series_code]), SELECTEDVALUE(CreditConditions[mom_pp]))
+
+Variacao YoY Credito pp = IF(HASONEVALUE(DimDate[year_month]) && HASONEVALUE(DimSeries[series_code]), SELECTEDVALUE(CreditConditions[yoy_pp]))
+
+Observado Retrospectivo = IF(COUNTROWS(ForecastEvaluation) = 1, SELECTEDVALUE(ForecastEvaluation[observado]))
+
+Previsto Retrospectivo = IF(COUNTROWS(ForecastEvaluation) = 1, SELECTEDVALUE(ForecastEvaluation[previsto]))
+
+RMSE Final Oficial = IF(HASONEVALUE(DimModel[modelo]) && HASONEVALUE(DimHorizon[horizon_key]) && HASONEVALUE(DimEvaluationPeriod[período]), SELECTEDVALUE(ForecastFinalMetrics[rmse]))
+
+Bias Final Oficial = IF(HASONEVALUE(DimModel[modelo]) && HASONEVALUE(DimHorizon[horizon_key]) && HASONEVALUE(DimEvaluationPeriod[período]), SELECTEDVALUE(ForecastFinalMetrics[viés]))
+
+Reducao MAE vs Naive = IF(HASONEVALUE(DimModel[modelo]) && HASONEVALUE(DimHorizon[horizon_key]) && HASONEVALUE(DimEvaluationPeriod[período]), SELECTEDVALUE(ForecastEligibleMetrics[reducao_vs_naive_decimal]))
+
+Reducao MAE vs Seasonal Naive = IF(HASONEVALUE(DimModel[modelo]) && HASONEVALUE(DimHorizon[horizon_key]) && HASONEVALUE(DimEvaluationPeriod[período]), SELECTEDVALUE(ForecastEligibleMetrics[reducao_vs_seasonal_naive_decimal]))
+
+Taxa de Vitorias vs Naive = DIVIDE([Vitorias vs Naive], 102)
+
+Taxa de Falhas Diagnostica = IF(HASONEVALUE(DimModel[modelo]) && HASONEVALUE(DimHorizon[horizon_key]) && HASONEVALUE(DimEvaluationPeriod[período]), SELECTEDVALUE(ForecastIneligibleModels[taxa_falhas]))
+
+Configuracoes Elegiveis = COUNTROWS(FILTER(ForecastExperimentInventory, ForecastExperimentInventory[elegível] = TRUE()))
+
+Cobertura Experimental = VAR Ajustes = SUM(ForecastExperimentInventory[tentativas])
+VAR Previsoes = Ajustes * 3
+RETURN DIVIDE(Previsoes - SUM(ForecastExperimentInventory[falhas]), Previsoes)
+
+Taxa de Alertas SCR = DIVIDE([Alertas SCR], SUM(DataQualitySCR[registros]))
+
+Cobertura Mensal SCR = DIVIDE([Competencias SCR com Registros], COUNTROWS(DataCoverageSCR))
+
+Primeira Competencia SGS Auditada = IF(HASONEVALUE(DimSeries[series_code]), SELECTEDVALUE(DataQualitySGS[first_month]))
+
+Ultima Competencia SGS Auditada = IF(HASONEVALUE(DimSeries[series_code]), SELECTEDVALUE(DataQualitySGS[last_month]))
+
+// Apresentação da Visão executiva, registrada em 06/12/2026
+Saldo Total SGS Tri =
+DIVIDE([Saldo Total SGS], 1000000)
+
+Competencia Exibicao =
+VAR Mes = [Ultima Competencia Estoque Total]
+RETURN
+    IF(
+        NOT ISBLANK(Mes),
+        FORMAT(Mes, "MM/yyyy"),
+        BLANK()
+    )

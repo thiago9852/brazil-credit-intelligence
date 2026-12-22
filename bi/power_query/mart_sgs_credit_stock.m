@@ -1,0 +1,1 @@
+ReadSnapshot("gold/sgs/v1/e5b839833a2cb484dee514bdabd343b704de665b41f3b2270a3f9273ed6ee584/0aff48ae08da81b42af32b6bd2c6dce3d42344e8d33f4fbc178471fe18c98e48/mart_sgs_credit_stock.parquet", "parquet", 183609)

@@ -1,0 +1,103 @@
+// Executar separadamente no modelo atual, sem filtros externos. Nenhum bloco cria medidas.
+// Inspeção estrutural separada dos controles de valores. Excluir relações das LocalDateTable da contagem de negócio.
+EVALUATE
+INFO.VIEW.RELATIONSHIPS()
+
+// 1. Contagens. As 18 linhas devem retornar OK = TRUE.
+EVALUATE
+VAR Contagens =
+    UNION(
+        ROW("Tabela", "Stock", "Observado", COUNTROWS(Stock), "Esperado", 1180),
+        ROW("Tabela", "CreditConditions", "Observado", COUNTROWS(CreditConditions), "Esperado", 376),
+        ROW("Tabela", "EconomicContext", "Observado", COUNTROWS(EconomicContext), "Esperado", 471),
+        ROW("Tabela", "Reconciliation", "Observado", COUNTROWS(Reconciliation), "Esperado", 236),
+        ROW("Tabela", "DataQualitySGS", "Observado", COUNTROWS(DataQualitySGS), "Esperado", 9),
+        ROW("Tabela", "DataQualitySCR", "Observado", COUNTROWS(DataQualitySCR), "Esperado", 82),
+        ROW("Tabela", "DataCoverageSCR", "Observado", COUNTROWS(DataCoverageSCR), "Esperado", 83),
+        ROW("Tabela", "ForecastEvaluation", "Observado", COUNTROWS(ForecastEvaluation), "Esperado", 99),
+        ROW("Tabela", "ForecastFinalMetrics", "Observado", COUNTROWS(ForecastFinalMetrics), "Esperado", 12),
+        ROW("Tabela", "ForecastEligibleMetrics", "Observado", COUNTROWS(ForecastEligibleMetrics), "Esperado", 96),
+        ROW("Tabela", "ForecastIneligibleModels", "Observado", COUNTROWS(ForecastIneligibleModels), "Esperado", 96),
+        ROW("Tabela", "ForecastExperimentInventory", "Observado", COUNTROWS(ForecastExperimentInventory), "Esperado", 16),
+        ROW("Tabela", "DimDate", "Observado", COUNTROWS(DimDate), "Esperado", 7305),
+        ROW("Tabela", "DimOriginDate", "Observado", COUNTROWS(DimOriginDate), "Esperado", 7305),
+        ROW("Tabela", "DimSeries", "Observado", COUNTROWS(DimSeries), "Esperado", 9),
+        ROW("Tabela", "DimModel", "Observado", COUNTROWS(DimModel), "Esperado", 16),
+        ROW("Tabela", "DimHorizon", "Observado", COUNTROWS(DimHorizon), "Esperado", 4),
+        ROW("Tabela", "DimEvaluationPeriod", "Observado", COUNTROWS(DimEvaluationPeriod), "Esperado", 3)
+    )
+RETURN ADDCOLUMNS(Contagens, "OK", [Observado] = [Esperado])
+
+// 2. Estoque: 2026-10-01; 7466155; 0.003825914439; 0.078318591612; YTD = 7466155/7137252-1.
+EVALUATE
+CALCULATETABLE(
+    ROW("Última competência", [Ultima Competencia Estoque Total],
+        "Saldo", [Saldo Total Ultima Competencia],
+        "MoM", [MoM Total Ultima Competencia], "YoY", [YoY Total Ultima Competencia],
+        "YTD", [Crescimento YTD SGS]),
+    TREATAS({"2026-10"}, DimDate[year_month]),
+    TREATAS({20539}, DimSeries[series_code])
+)
+
+// 3. PF: 0.632021837211; resíduos: 0 e 1. Série 21082: 0.051; +0.11 e +0.92 p.p.
+// Selic: 0.0107; IBC-Br em dez/2025: 109.5148.
+EVALUATE
+CALCULATETABLE(
+    ROW("PF", CALCULATE([Participacao SGS], DimSeries[series_code] = 20541),
+        "Resíduo clientes", [Residuo SGS Clientes], "Resíduo recursos", [Residuo SGS Recursos],
+        "Inadimplência", CALCULATE([Taxa de Credito SGS], DimSeries[series_code] = 21082),
+        "MoM pp", CALCULATE([Variacao MoM Credito pp], DimSeries[series_code] = 21082),
+        "YoY pp", CALCULATE([Variacao YoY Credito pp], DimSeries[series_code] = 21082),
+        "Selic", [Selic Mensal SGS],
+        "IBC-Br", CALCULATE([IBC Br SGS], DimDate[year_month] = "2025-12")),
+    TREATAS({"2026-10"}, DimDate[year_month])
+)
+
+// 4. hw_mul: primário 27408.6407168269; agrupado 26557.5132068083;
+// MASE todos 0.0766368609903; h1 0.0373154410488; RMSE h1 19302.20714; bias h1 -6599.687203.
+// Origem out/2025 e h1: observado 7004223; previsto 7010600.363994178.
+EVALUATE
+CALCULATETABLE(
+    ROW("MAE primário", [MAE Final Primario], "MAE agrupado", [MAE Final Agrupado],
+        "MASE todos", CALCULATE([MASE Final], DimHorizon[horizon_key] = "todos"),
+        "MASE h1", CALCULATE([MASE Final], DimHorizon[horizon_key] = "1"),
+        "RMSE h1", CALCULATE([RMSE Final Oficial], DimHorizon[horizon_key] = "1", DimEvaluationPeriod[período] = "total"),
+        "Bias h1", CALCULATE([Bias Final Oficial], DimHorizon[horizon_key] = "1", DimEvaluationPeriod[período] = "total"),
+        "Observado", CALCULATE([Observado Retrospectivo], DimOriginDate[year_month] = "2025-10", DimHorizon[horizon_key] = "1"),
+        "Previsto", CALCULATE([Previsto Retrospectivo], DimOriginDate[year_month] = "2025-10", DimHorizon[horizon_key] = "1")),
+    TREATAS({"hw_mul"}, DimModel[modelo])
+)
+
+// 5. hw_mul: MAE 21143.5107356772; reduções 0.7201722704123 e 0.9493686148576;
+// vitórias 93; taxa 93/102. Inventário: 16, 8 elegíveis, cobertura 4395/4896.
+// A01 todos/total: 75/306 falhas de previsão.
+EVALUATE
+ROW(
+    "MAE hw_mul", CALCULATE([MAE Desenvolvimento], DimModel[modelo] = "hw_mul", DimHorizon[horizon_key] = "todos", DimEvaluationPeriod[período] = "total"),
+    "Redução Naive", CALCULATE([Reducao MAE vs Naive], DimModel[modelo] = "hw_mul", DimHorizon[horizon_key] = "todos", DimEvaluationPeriod[período] = "total"),
+    "Redução Seasonal Naive", CALCULATE([Reducao MAE vs Seasonal Naive], DimModel[modelo] = "hw_mul", DimHorizon[horizon_key] = "todos", DimEvaluationPeriod[período] = "total"),
+    "Vitórias", CALCULATE([Vitorias vs Naive], DimModel[modelo] = "hw_mul", DimHorizon[horizon_key] = "todos", DimEvaluationPeriod[período] = "total"),
+    "Taxa de vitórias", CALCULATE([Taxa de Vitorias vs Naive], DimModel[modelo] = "hw_mul", DimHorizon[horizon_key] = "todos", DimEvaluationPeriod[período] = "total"),
+    "Configurações", [Configuracoes de Desenvolvimento], "Elegíveis", [Configuracoes Elegiveis],
+    "Cobertura", [Cobertura Experimental],
+    "Falhas A01", CALCULATE([Taxa de Falhas Diagnostica], DimModel[modelo] = "A01", DimHorizon[horizon_key] = "todos", DimEvaluationPeriod[período] = "total")
+)
+
+// 6. 40876 alertas; taxa 40876/215686; 82 competências; cobertura 82/83; 9 séries.
+EVALUATE
+ROW("Alertas", [Alertas SCR], "Taxa de alertas", [Taxa de Alertas SCR],
+    "Competências", [Competencias SCR com Registros], "Cobertura SCR", [Cobertura Mensal SCR],
+    "Séries", [Series SGS Auditadas])
+
+// 7. 99 linhas; 0 duplicidades; origem/alvo/ambos do hw_mul: 3/1/1.
+// As últimas cinco colunas devem ficar vazias.
+EVALUATE
+ROW("Registros", [Registros Avaliacao Final], "Duplicidades", [Duplicidades Avaliacao Final],
+    "Origem", CALCULATE([Registros Avaliacao Final], DimModel[modelo] = "hw_mul", DimOriginDate[year_month] = "2025-10"),
+    "Alvo", CALCULATE([Registros Avaliacao Final], DimModel[modelo] = "hw_mul", DimDate[year_month] = "2025-11"),
+    "Ambos", CALCULATE([Registros Avaliacao Final], DimModel[modelo] = "hw_mul", DimOriginDate[year_month] = "2025-10", DimDate[year_month] = "2025-11"),
+    "MASE ambíguo", CALCULATE([MASE Final], DimModel[modelo] = "hw_mul", DimHorizon[horizon_key] IN {"1", "2"}),
+    "Estoque dois meses", CALCULATE([Saldo Total SGS], DimDate[year_month] IN {"2026-09", "2026-10"}),
+    "Estoque ausente", CALCULATE([Saldo Total SGS], DimDate[year_month] = "2026-12"),
+    "Vitórias h1", CALCULATE([Vitorias vs Naive], DimModel[modelo] = "hw_mul", DimHorizon[horizon_key] = "1", DimEvaluationPeriod[período] = "total"),
+    "Final subperíodo", CALCULATE([RMSE Final Oficial], DimModel[modelo] = "hw_mul", DimHorizon[horizon_key] = "1", DimEvaluationPeriod[período] = "antes de 2020"))
