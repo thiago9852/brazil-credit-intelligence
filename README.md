@@ -1,9 +1,17 @@
 # Brazil Credit Intelligence
 
-Projeto educacional de análise de crédito agregado no Brasil. A demonstração usa uma observação sintética SGS para percorrer as camadas Bronze (JSON), Silver (Parquet) e Gold (dbt e DuckDB).
+Projeto educacional de portfólio sobre análise de crédito agregado no Brasil. Esta edição traz uma demonstração local de engenharia de dados e Analytics Engineering. Uma observação sintética percorre as camadas Bronze (JSON), Silver (Parquet) e Gold (dbt e DuckDB). Os testes também cobrem ingestão SCR, revisões, contratos e rastreabilidade.
 
-## Reproduzir a demonstração
+**Experimente em Windows x64 com CPython 3.14.0.** A instalação usa o PyPI. A demonstração roda localmente com dados sintéticos, sem conta na nuvem, Docker ou credenciais.
 
-Em Windows x64 com CPython 3.14.0, baixe o ZIP nomeado na [release v0.1.0](https://github.com/thiago9852/brazil-credit-intelligence/releases/tag/v0.1.0), confira o SHA-256 e siga `docs/REPRODUCAO.md` na pasta extraída. O guia cobre a instalação pelo PyPI e os testes em modo fonte e wheel.
+- [Instalação, demonstração e testes](docs/REPRODUCAO.md)
+- [Arquitetura Medallion do estudo](docs/architecture/03-medallion.svg)
+- [Proveniência, escopo e fontes](PROVENIENCIA.md)
 
-A extração limpa validou 12 modelos e 33 testes dbt, com 77 testes Python aprovados em cada modo. O pacote inclui o código sob licença MIT e uma apresentação do estudo. A execução local usa dados sintéticos. Os serviços Docker e os artefatos científicos oficiais ficam fora desta edição.
+## Evidência do estudo
+
+![Página Visão geral do relatório definitivo do Power BI](docs/assets/dashboard/02-market-overview.png)
+
+A página mostra resultados históricos do relatório do projeto. O ensaio local usa uma observação fictícia e gera seus próprios resultados. Airflow, MLflow, API e publicação do Power BI pertencem à arquitetura mais ampla do estudo e ficam fora deste pacote executável.
+
+Código sob [licença MIT](LICENSE). As fontes públicas e suas condições estão indicadas na proveniência.
