@@ -1,6 +1,13 @@
 # Brazil Credit Intelligence
 
-[![Python](docs/assets/badges/python.png)](src/ingestion) [![Airflow](docs/assets/badges/airflow.png)](airflow/dags) [![dbt](docs/assets/badges/dbt.png)](analytics/dbt_sgs) [![DuckDB](docs/assets/badges/duckdb.png)](analytics/dbt_sgs) [![MLflow](docs/assets/badges/mlflow.png)](src/mlops) [![FastAPI](docs/assets/badges/fastapi.png)](src/api) [![Azure Blob](docs/assets/badges/azure-blob.png)](docs/architecture/PIPELINE.md) [![Power BI](docs/assets/badges/power-bi.png)](bi)
+[![Python 3.14.0](https://img.shields.io/badge/Python-3.14.0-3776AB?style=for-the-badge&logo=python&logoColor=white)](#como-rodar)
+[![Airflow](https://img.shields.io/badge/Airflow-005AA6?style=for-the-badge&logo=apacheairflow&logoColor=white)](airflow/dags)
+[![dbt Core](https://img.shields.io/badge/dbt_Core-A23626?style=for-the-badge)](analytics/dbt_sgs)
+[![DuckDB](https://img.shields.io/badge/DuckDB-3D3521?style=for-the-badge&logo=duckdb)](analytics/dbt_sgs)<br>
+[![MLflow](https://img.shields.io/badge/MLflow-0B5C85?style=for-the-badge&logo=mlflow&logoColor=white)](src/mlops)
+[![FastAPI](https://img.shields.io/badge/FastAPI-006B62?style=for-the-badge&logo=fastapi&logoColor=white)](src/api)
+[![Azure Blob](https://img.shields.io/badge/Azure_Blob-005EA2?style=for-the-badge)](docs/architecture/PIPELINE.md)
+[![Power BI](https://img.shields.io/badge/Power_BI-76550B?style=for-the-badge)](bi)
 
 **Painel de crédito para uma instituição financeira fictícia.** Mostra como evoluem o saldo da carteira e as condições do crédito no Brasil a partir de dados públicos do Banco Central.
 
