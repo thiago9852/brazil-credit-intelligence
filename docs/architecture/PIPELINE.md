@@ -38,4 +38,4 @@ Os três DAGs usam `schedule=None`. As setas representam a finalidade de cada tr
 
 ## Créditos dos ícones
 
-Os ícones identificam os componentes do fluxo. As marcas pertencem a seus respectivos titulares. [Python Software Foundation](https://www.python.org/community/logos/) · [Apache Airflow](https://airflow.apache.org/community/resources/) · [Microsoft Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/icons/) · [Microsoft Fabric e Power BI](https://learn.microsoft.com/en-us/fabric/fundamentals/icons)
+Os ícones identificam os componentes do fluxo. As marcas pertencem a seus respectivos titulares. [Python Software Foundation](https://www.python.org/community/logos/) · [Apache Airflow](https://airflow.apache.org/community/resources/) · [Microsoft Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/icons/) · [Microsoft Fabric e Power BI](https://learn.microsoft.com/en-us/fabric/fundamentals/icons) · [Kit de marca do MLflow](https://github.com/mlflow/mlflow/issues/1853) · [Ícone de FastAPI](https://fastapi.tiangolo.com/img/favicon.png)
