@@ -1,0 +1,85 @@
+{
+  "version": 2,
+  "source": "sgs",
+  "products": {
+    "mart_sgs_credit_stock": {
+      "formula": "Published nominal balance; current/prior−1; component / 20539",
+      "unit": "R$ milhões; legacy as published; ratios as fractions",
+      "grain": "series, month",
+      "precision": "DECIMAL(38,12)",
+      "dependency": "fct_sgs_monthly",
+      "time": "exact offsets, same unit, from 2007-03",
+      "status": "eligible_descriptive",
+      "limits": "Legacy diagnostics; no annual sum or forced totals",
+      "consumers": [
+        "BI",
+        "EDA"
+      ]
+    },
+    "mart_sgs_credit_conditions": {
+      "formula": "Current rate minus prior rate",
+      "unit": "%, % a.a., pp",
+      "grain": "series, month",
+      "precision": "DECIMAL(38,12)",
+      "dependency": "fct_sgs_monthly",
+      "time": "exact 1/12 month",
+      "status": "eligible",
+      "limits": "Concepts kept separate",
+      "consumers": [
+        "BI"
+      ]
+    },
+    "mart_sgs_economic_context": {
+      "formula": "Observed value",
+      "unit": "% a.m. or index",
+      "grain": "series, month",
+      "precision": "DECIMAL(38,12)",
+      "dependency": "fct_sgs_monthly",
+      "time": "observed months",
+      "status": "eligible_descriptive",
+      "limits": "IBC-Br current revised base",
+      "consumers": [
+        "EDA"
+      ]
+    },
+    "mart_sgs_reconciliation": {
+      "formula": "20539 minus published component pair",
+      "unit": "R$ milhões",
+      "grain": "month",
+      "precision": "DECIMAL(38,12)",
+      "dependency": "fct_sgs_monthly",
+      "time": "2007-03 through 2026-10",
+      "status": "diagnostic",
+      "limits": "Null if components missing, cause unknown",
+      "consumers": [
+        "audit"
+      ]
+    },
+    "mart_sgs_data_quality": {
+      "formula": "Count observed rows and flags",
+      "unit": "observations",
+      "grain": "series, snapshot",
+      "precision": "integer",
+      "dependency": "fct_sgs_monthly",
+      "time": "individual coverage",
+      "status": "eligible",
+      "limits": "Availability unknown is distinct from absence",
+      "consumers": [
+        "audit"
+      ]
+    },
+    "mart_sgs_forecast_dataset": {
+      "formula": "20539 selected window",
+      "unit": "R$ milhões",
+      "grain": "month",
+      "precision": "DECIMAL(38,12)",
+      "dependency": "fct_sgs_monthly",
+      "time": "2007-03 through 2026-10",
+      "status": "candidate_only",
+      "limits": "Revised univariate retrospective only; no PIT, prospective or multivariate",
+      "consumers": [
+        "Data Science"
+      ]
+    }
+  }
+}

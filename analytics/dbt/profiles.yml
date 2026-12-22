@@ -1,0 +1,9 @@
+brazil_credit:
+  target: local
+  outputs:
+    local: &duckdb
+      type: duckdb
+      path: "{{ env_var('SCR_DUCKDB_PATH') }}"
+      schema: analytics
+      threads: 2
+    docker: *duckdb

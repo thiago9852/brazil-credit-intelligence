@@ -1,0 +1,554 @@
+{
+  "version": 1,
+  "metrics": {
+    "coverage": {
+      "name": "Cobertura temporal",
+      "description": "Cobertura temporal no universo definido para o SCR por sub-região.",
+      "question": "Quais meses têm dados?",
+      "model": "mart_data_coverage",
+      "formula": "status e contagem de competências disponíveis",
+      "numerator": null,
+      "denominator": null,
+      "grain": "recorte e competência",
+      "unit": "estado e competências",
+      "precision": "estado textual e contagens inteiras",
+      "dimensions": [
+        "competência"
+      ],
+      "filters": [
+        "recorte oficial"
+      ],
+      "aggregation": "Contar competências distintas",
+      "temporal_additivity": "Diagnóstico mensal. Combinação exige explicitar cobertura",
+      "null_policy": "Ausência de observação produz nulo. Preservar categorias de origem.",
+      "zero_denominator": "Inaplicável",
+      "comparability": "Contagens descrevem as linhas publicadas. Mudanças de regime afetam composição.",
+      "status": "eligible",
+      "blocked_reasons": [],
+      "conditions": [],
+      "evidence": [
+        "https://dadosabertos.bcb.gov.br/dataset/scr-por-sub-regiao",
+        "docs/source_validation.md",
+        "docs/data_quality.md"
+      ],
+      "consumers": [
+        "auditoria",
+        "EDA",
+        "BI"
+      ]
+    },
+    "reconciliation_alert_rate": {
+      "name": "Taxa de alertas",
+      "description": "Taxa de alertas no universo definido para o SCR por sub-região.",
+      "question": "Qual parcela das linhas excede 0,04?",
+      "model": "mart_data_quality_monthly",
+      "formula": "alertas / registros",
+      "numerator": "alertas",
+      "denominator": "registros",
+      "grain": "competência no recorte selecionado",
+      "unit": "fração",
+      "precision": "Razão arredondada a oito casas quando elegível",
+      "dimensions": [
+        "competência"
+      ],
+      "filters": [
+        "competência disponível no manifesto oficial"
+      ],
+      "aggregation": "Agregar numerador e denominador separadamente e então dividir",
+      "temporal_additivity": "Diagnóstico mensal. Combinação exige explicitar cobertura",
+      "null_policy": "Ausência de observação produz nulo. Preservar categorias de origem.",
+      "zero_denominator": "Retornar nulo",
+      "comparability": "Contagens descrevem as linhas publicadas. Mudanças de regime afetam composição.",
+      "status": "eligible",
+      "blocked_reasons": [],
+      "conditions": [],
+      "evidence": [
+        "https://dadosabertos.bcb.gov.br/dataset/scr-por-sub-regiao",
+        "docs/source_validation.md",
+        "docs/data_quality.md"
+      ],
+      "consumers": [
+        "auditoria",
+        "EDA",
+        "BI"
+      ]
+    },
+    "reconciliation_diagnostics": {
+      "name": "Diagnósticos de reconciliação",
+      "description": "Diagnósticos de reconciliação no universo definido para o SCR por sub-região.",
+      "question": "Como os resíduos se distribuem?",
+      "model": "mart_data_quality_monthly",
+      "formula": "contagens, soma assinada, soma absoluta, máximo e faixas de magnitude",
+      "numerator": null,
+      "denominator": null,
+      "grain": "competência no recorte selecionado",
+      "unit": "linhas e unidade original da API",
+      "precision": "Contagens inteiras e resíduos DECIMAL(38,2)",
+      "dimensions": [
+        "competência"
+      ],
+      "filters": [
+        "competência disponível no manifesto oficial"
+      ],
+      "aggregation": "Aplicar a fórmula dentro da competência",
+      "temporal_additivity": "Diagnóstico mensal. Combinação exige explicitar cobertura",
+      "null_policy": "Ausência de observação produz nulo. Preservar categorias de origem.",
+      "zero_denominator": "Inaplicável",
+      "comparability": "Contagens descrevem as linhas publicadas. Mudanças de regime afetam composição.",
+      "status": "eligible",
+      "blocked_reasons": [],
+      "conditions": [],
+      "evidence": [
+        "https://dadosabertos.bcb.gov.br/dataset/scr-por-sub-regiao",
+        "docs/source_validation.md",
+        "docs/data_quality.md"
+      ],
+      "consumers": [
+        "auditoria",
+        "EDA",
+        "BI"
+      ]
+    },
+    "portfolio": {
+      "name": "Saldo da carteira",
+      "description": "Saldo da carteira no universo definido para o SCR por sub-região.",
+      "question": "Qual o saldo do mês?",
+      "model": "fct_credit_monthly",
+      "formula": "sum(carteira)",
+      "numerator": null,
+      "denominator": null,
+      "grain": "competência no recorte selecionado",
+      "unit": "unidade original da API",
+      "precision": "Contagens inteiras e resíduos DECIMAL(38,2)",
+      "dimensions": [
+        "competência"
+      ],
+      "filters": [
+        "competência disponível no manifesto oficial"
+      ],
+      "aggregation": "Aplicar a fórmula dentro da competência",
+      "temporal_additivity": "Estoques semiaditivos. Comparações exigem períodos equivalentes e regime comparável",
+      "null_policy": "Ausência de observação produz nulo. Preservar categorias de origem.",
+      "zero_denominator": "Inaplicável",
+      "comparability": "Validação de aditividade, unidade por medida e comparabilidade entre períodos. Vencido acima de 15 dias tem definição própria.",
+      "status": "blocked",
+      "blocked_reasons": [
+        "Universo disjunto e comparabilidade ainda não demonstrados para a publicação proposta."
+      ],
+      "conditions": [],
+      "evidence": [
+        "https://dadosabertos.bcb.gov.br/dataset/scr-por-sub-regiao",
+        "docs/source_validation.md",
+        "docs/data_quality.md"
+      ],
+      "consumers": [
+        "EDA",
+        "BI",
+        "Data Science",
+        "FastAPI"
+      ]
+    },
+    "mom": {
+      "name": "Crescimento MoM",
+      "description": "Crescimento MoM no universo definido para o SCR por sub-região.",
+      "question": "Como variou em relação ao mês anterior?",
+      "model": "fct_credit_monthly",
+      "formula": "(atual - anterior) / anterior",
+      "numerator": "diferença",
+      "denominator": "saldo da competência anterior",
+      "grain": "competência no recorte selecionado",
+      "unit": "fração",
+      "precision": "Razão arredondada a oito casas quando elegível",
+      "dimensions": [
+        "competência"
+      ],
+      "filters": [
+        "competência disponível no manifesto oficial"
+      ],
+      "aggregation": "Agregar numerador e denominador separadamente e então dividir",
+      "temporal_additivity": "Estoques semiaditivos. Comparações exigem períodos equivalentes e regime comparável",
+      "null_policy": "Ausência de observação produz nulo. Preservar categorias de origem.",
+      "zero_denominator": "Retornar nulo",
+      "comparability": "Validação de aditividade, unidade por medida e comparabilidade entre períodos. Vencido acima de 15 dias tem definição própria.",
+      "status": "blocked",
+      "blocked_reasons": [
+        "Universo disjunto e comparabilidade ainda não demonstrados para a publicação proposta."
+      ],
+      "conditions": [],
+      "evidence": [
+        "https://dadosabertos.bcb.gov.br/dataset/scr-por-sub-regiao",
+        "docs/source_validation.md",
+        "docs/data_quality.md"
+      ],
+      "consumers": [
+        "EDA",
+        "BI",
+        "Data Science",
+        "FastAPI"
+      ]
+    },
+    "yoy": {
+      "name": "Crescimento YoY",
+      "description": "Crescimento YoY no universo definido para o SCR por sub-região.",
+      "question": "Como variou ante o mesmo mês anterior?",
+      "model": "fct_credit_monthly",
+      "formula": "(atual - ano anterior) / ano anterior",
+      "numerator": "diferença",
+      "denominator": "saldo do mesmo mês do ano anterior",
+      "grain": "competência no recorte selecionado",
+      "unit": "fração",
+      "precision": "Razão arredondada a oito casas quando elegível",
+      "dimensions": [
+        "competência"
+      ],
+      "filters": [
+        "competência disponível no manifesto oficial"
+      ],
+      "aggregation": "Agregar numerador e denominador separadamente e então dividir",
+      "temporal_additivity": "Estoques semiaditivos. Comparações exigem períodos equivalentes e regime comparável",
+      "null_policy": "Ausência de observação produz nulo. Preservar categorias de origem.",
+      "zero_denominator": "Retornar nulo",
+      "comparability": "Validação de aditividade, unidade por medida e comparabilidade entre períodos. Vencido acima de 15 dias tem definição própria.",
+      "status": "blocked",
+      "blocked_reasons": [
+        "Universo disjunto e comparabilidade ainda não demonstrados para a publicação proposta."
+      ],
+      "conditions": [],
+      "evidence": [
+        "https://dadosabertos.bcb.gov.br/dataset/scr-por-sub-regiao",
+        "docs/source_validation.md",
+        "docs/data_quality.md"
+      ],
+      "consumers": [
+        "EDA",
+        "BI",
+        "Data Science",
+        "FastAPI"
+      ]
+    },
+    "geography_share": {
+      "name": "Participação geográfica",
+      "description": "Participação geográfica no universo definido para o SCR por sub-região.",
+      "question": "Qual a parcela do segmento geográfico?",
+      "model": "fct_credit_monthly",
+      "formula": "saldo geográfico / saldo do universo",
+      "numerator": "saldo geográfico",
+      "denominator": "saldo do universo",
+      "grain": "competência no recorte selecionado",
+      "unit": "fração",
+      "precision": "Razão arredondada a oito casas quando elegível",
+      "dimensions": [
+        "UF e sub-região, condicionadas"
+      ],
+      "filters": [
+        "competência disponível no manifesto oficial"
+      ],
+      "aggregation": "Agregar numerador e denominador separadamente e então dividir",
+      "temporal_additivity": "Estoques semiaditivos. Comparações exigem períodos equivalentes e regime comparável",
+      "null_policy": "Ausência de observação produz nulo. Preservar categorias de origem.",
+      "zero_denominator": "Retornar nulo",
+      "comparability": "Validação de aditividade, unidade por medida e comparabilidade entre períodos. Vencido acima de 15 dias tem definição própria.",
+      "status": "blocked",
+      "blocked_reasons": [
+        "Universo disjunto e comparabilidade ainda não demonstrados para a publicação proposta."
+      ],
+      "conditions": [],
+      "evidence": [
+        "https://dadosabertos.bcb.gov.br/dataset/scr-por-sub-regiao",
+        "docs/source_validation.md",
+        "docs/data_quality.md"
+      ],
+      "consumers": [
+        "EDA",
+        "BI",
+        "Data Science",
+        "FastAPI"
+      ]
+    },
+    "client_share": {
+      "name": "Participação por cliente",
+      "description": "Participação por cliente no universo definido para o SCR por sub-região.",
+      "question": "Qual a parcela de cada tipo de cliente?",
+      "model": "fct_credit_monthly",
+      "formula": "saldo do tipo / saldo do universo",
+      "numerator": "saldo do tipo",
+      "denominator": "saldo do universo",
+      "grain": "competência no recorte selecionado",
+      "unit": "fração",
+      "precision": "Razão arredondada a oito casas quando elegível",
+      "dimensions": [
+        "cliente, condicionado"
+      ],
+      "filters": [
+        "competência disponível no manifesto oficial"
+      ],
+      "aggregation": "Agregar numerador e denominador separadamente e então dividir",
+      "temporal_additivity": "Estoques semiaditivos. Comparações exigem períodos equivalentes e regime comparável",
+      "null_policy": "Ausência de observação produz nulo. Preservar categorias de origem.",
+      "zero_denominator": "Retornar nulo",
+      "comparability": "Validação de aditividade, unidade por medida e comparabilidade entre períodos. Vencido acima de 15 dias tem definição própria.",
+      "status": "blocked",
+      "blocked_reasons": [
+        "Universo disjunto e comparabilidade ainda não demonstrados para a publicação proposta."
+      ],
+      "conditions": [],
+      "evidence": [
+        "https://dadosabertos.bcb.gov.br/dataset/scr-por-sub-regiao",
+        "docs/source_validation.md",
+        "docs/data_quality.md"
+      ],
+      "consumers": [
+        "EDA",
+        "BI",
+        "Data Science",
+        "FastAPI"
+      ]
+    },
+    "modality_share": {
+      "name": "Participação por modalidade",
+      "description": "Participação por modalidade no universo definido para o SCR por sub-região.",
+      "question": "Qual a parcela de cada modalidade?",
+      "model": "fct_credit_monthly",
+      "formula": "saldo da modalidade / saldo do universo",
+      "numerator": "saldo da modalidade",
+      "denominator": "saldo do universo",
+      "grain": "competência no recorte selecionado",
+      "unit": "fração",
+      "precision": "Razão arredondada a oito casas quando elegível",
+      "dimensions": [
+        "modalidade, condicionada"
+      ],
+      "filters": [
+        "competência disponível no manifesto oficial"
+      ],
+      "aggregation": "Agregar numerador e denominador separadamente e então dividir",
+      "temporal_additivity": "Estoques semiaditivos. Comparações exigem períodos equivalentes e regime comparável",
+      "null_policy": "Ausência de observação produz nulo. Preservar categorias de origem.",
+      "zero_denominator": "Retornar nulo",
+      "comparability": "Validação de aditividade, unidade por medida e comparabilidade entre períodos. Vencido acima de 15 dias tem definição própria.",
+      "status": "blocked",
+      "blocked_reasons": [
+        "Universo disjunto e comparabilidade ainda não demonstrados para a publicação proposta."
+      ],
+      "conditions": [],
+      "evidence": [
+        "https://dadosabertos.bcb.gov.br/dataset/scr-por-sub-regiao",
+        "docs/source_validation.md",
+        "docs/data_quality.md"
+      ],
+      "consumers": [
+        "EDA",
+        "BI",
+        "Data Science",
+        "FastAPI"
+      ]
+    },
+    "maturity": {
+      "name": "Distribuição por vencimento",
+      "description": "Distribuição por vencimento no universo definido para o SCR por sub-região.",
+      "question": "Como se distribuem os valores a vencer?",
+      "model": "fct_credit_monthly",
+      "formula": "soma de cada faixa / soma a vencer",
+      "numerator": "saldo da faixa",
+      "denominator": "soma a vencer",
+      "grain": "competência no recorte selecionado",
+      "unit": "fração",
+      "precision": "Razão arredondada a oito casas quando elegível",
+      "dimensions": [
+        "competência"
+      ],
+      "filters": [
+        "competência disponível no manifesto oficial"
+      ],
+      "aggregation": "Agregar numerador e denominador separadamente e então dividir",
+      "temporal_additivity": "Estoques semiaditivos. Comparações exigem períodos equivalentes e regime comparável",
+      "null_policy": "Ausência de observação produz nulo. Preservar categorias de origem.",
+      "zero_denominator": "Retornar nulo",
+      "comparability": "Validação de aditividade, unidade por medida e comparabilidade entre períodos. Vencido acima de 15 dias tem definição própria.",
+      "status": "conditional",
+      "blocked_reasons": [
+        "Universo disjunto e comparabilidade ainda não demonstrados para a publicação proposta."
+      ],
+      "conditions": [
+        "universo_disjunto",
+        "definicao_e_comparabilidade"
+      ],
+      "evidence": [
+        "https://dadosabertos.bcb.gov.br/dataset/scr-por-sub-regiao",
+        "docs/source_validation.md",
+        "docs/data_quality.md"
+      ],
+      "consumers": [
+        "EDA",
+        "BI",
+        "Data Science",
+        "FastAPI"
+      ]
+    },
+    "overdue_share": {
+      "name": "Proporção vencida acima de 15 dias",
+      "description": "Proporção vencida acima de 15 dias no universo definido para o SCR por sub-região.",
+      "question": "Qual a parcela de valores vencidos acima de 15 dias?",
+      "model": "fct_credit_monthly",
+      "formula": "soma(vencido acima de 15 dias) / soma(carteira)",
+      "numerator": "soma do vencido",
+      "denominator": "soma da carteira",
+      "grain": "competência no recorte selecionado",
+      "unit": "fração",
+      "precision": "Razão arredondada a oito casas quando elegível",
+      "dimensions": [
+        "competência"
+      ],
+      "filters": [
+        "competência disponível no manifesto oficial"
+      ],
+      "aggregation": "Agregar numerador e denominador separadamente e então dividir",
+      "temporal_additivity": "Estoques semiaditivos. Comparações exigem períodos equivalentes e regime comparável",
+      "null_policy": "Ausência de observação produz nulo. Preservar categorias de origem.",
+      "zero_denominator": "Retornar nulo",
+      "comparability": "Validação de aditividade, unidade por medida e comparabilidade entre períodos. Vencido acima de 15 dias tem definição própria.",
+      "status": "conditional",
+      "blocked_reasons": [
+        "Universo disjunto e comparabilidade ainda não demonstrados para a publicação proposta."
+      ],
+      "conditions": [
+        "universo_disjunto",
+        "definicao_e_comparabilidade"
+      ],
+      "evidence": [
+        "https://dadosabertos.bcb.gov.br/dataset/scr-por-sub-regiao",
+        "docs/source_validation.md",
+        "docs/data_quality.md"
+      ],
+      "consumers": [
+        "EDA",
+        "BI",
+        "Data Science",
+        "FastAPI"
+      ]
+    },
+    "avg_operation": {
+      "name": "Valor médio por operação",
+      "description": "Valor médio por operação no universo definido para o SCR por sub-região.",
+      "question": "Qual o saldo médio por operação?",
+      "model": "fct_credit_monthly",
+      "formula": "soma(carteira) / soma(operacoes)",
+      "numerator": "soma da carteira",
+      "denominator": "soma de operações",
+      "grain": "competência no recorte selecionado",
+      "unit": "unidade original por operação",
+      "precision": "Razão arredondada a oito casas quando elegível",
+      "dimensions": [
+        "competência"
+      ],
+      "filters": [
+        "competência disponível no manifesto oficial"
+      ],
+      "aggregation": "Agregar numerador e denominador separadamente e então dividir",
+      "temporal_additivity": "Estoques semiaditivos. Comparações exigem períodos equivalentes e regime comparável",
+      "null_policy": "Ausência de observação produz nulo. Preservar categorias de origem.",
+      "zero_denominator": "Retornar nulo",
+      "comparability": "Validação de aditividade, unidade por medida e comparabilidade entre períodos. Vencido acima de 15 dias tem definição própria.",
+      "status": "conditional",
+      "blocked_reasons": [
+        "Universo disjunto e comparabilidade ainda não demonstrados para a publicação proposta."
+      ],
+      "conditions": [
+        "universo_disjunto",
+        "definicao_e_comparabilidade"
+      ],
+      "evidence": [
+        "https://dadosabertos.bcb.gov.br/dataset/scr-por-sub-regiao",
+        "docs/source_validation.md",
+        "docs/data_quality.md"
+      ],
+      "consumers": [
+        "EDA",
+        "BI",
+        "Data Science",
+        "FastAPI"
+      ]
+    },
+    "historical_risk": {
+      "name": "Indicadores históricos de risco",
+      "description": "Indicadores históricos de risco no universo definido para o SCR por sub-região.",
+      "question": "Que saldo foi publicado por classe histórica?",
+      "model": "fct_credit_monthly",
+      "formula": "sum(carteira) por risco histórico",
+      "numerator": null,
+      "denominator": null,
+      "grain": "competência no recorte selecionado",
+      "unit": "unidade original da API",
+      "precision": "Contagens inteiras e resíduos DECIMAL(38,2)",
+      "dimensions": [
+        "risco histórico, condicionado"
+      ],
+      "filters": [
+        "até 2024-12, AA-C/D-H e universo disjunto"
+      ],
+      "aggregation": "Aplicar a fórmula dentro da competência",
+      "temporal_additivity": "Estoques semiaditivos. Comparações exigem períodos equivalentes e regime comparável",
+      "null_policy": "Ausência de observação produz nulo. Preservar categorias de origem.",
+      "zero_denominator": "Inaplicável",
+      "comparability": "Validação de aditividade, unidade por medida e comparabilidade entre períodos. Vencido acima de 15 dias tem definição própria.",
+      "status": "conditional",
+      "blocked_reasons": [
+        "Universo disjunto e comparabilidade ainda não demonstrados para a publicação proposta."
+      ],
+      "conditions": [
+        "universo_disjunto",
+        "definicao_e_comparabilidade"
+      ],
+      "evidence": [
+        "https://dadosabertos.bcb.gov.br/dataset/scr-por-sub-regiao",
+        "docs/source_validation.md",
+        "docs/data_quality.md"
+      ],
+      "consumers": [
+        "EDA",
+        "BI",
+        "Data Science",
+        "FastAPI"
+      ]
+    },
+    "forecast_target": {
+      "name": "Série-alvo mensal",
+      "description": "Série-alvo mensal no universo definido para o SCR por sub-região.",
+      "question": "Qual série histórica pode ser usada em previsão?",
+      "model": "fct_credit_monthly",
+      "formula": "saldo mensal elegível",
+      "numerator": null,
+      "denominator": null,
+      "grain": "competência no recorte selecionado",
+      "unit": "unidade original da API",
+      "precision": "Contagens inteiras e resíduos DECIMAL(38,2)",
+      "dimensions": [
+        "competência"
+      ],
+      "filters": [
+        "competência disponível no manifesto oficial"
+      ],
+      "aggregation": "Aplicar a fórmula dentro da competência",
+      "temporal_additivity": "Estoques semiaditivos. Comparações exigem períodos equivalentes e regime comparável",
+      "null_policy": "Ausência de observação produz nulo. Preservar categorias de origem.",
+      "zero_denominator": "Inaplicável",
+      "comparability": "Validação de aditividade, unidade por medida e comparabilidade entre períodos. Vencido acima de 15 dias tem definição própria.",
+      "status": "blocked",
+      "blocked_reasons": [
+        "Universo disjunto e comparabilidade ainda não demonstrados para a publicação proposta."
+      ],
+      "conditions": [],
+      "evidence": [
+        "https://dadosabertos.bcb.gov.br/dataset/scr-por-sub-regiao",
+        "docs/source_validation.md",
+        "docs/data_quality.md"
+      ],
+      "consumers": [
+        "EDA",
+        "BI",
+        "Data Science",
+        "FastAPI"
+      ]
+    }
+  }
+}

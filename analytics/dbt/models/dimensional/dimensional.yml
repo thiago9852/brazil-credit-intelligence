@@ -1,0 +1,145 @@
+version: 2
+models:
+  - name: dim_date
+    description: Dimensão date do recorte. Chave SHA-256 de uma tupla natural ordenada em JSON.
+    columns:
+      - name: date_key
+        data_type: varchar
+        data_tests: [unique, not_null]
+      - name: data_base
+        description: Componente da chave natural.
+        data_tests: [not_null]
+  - name: dim_geography
+    description: Dimensão geography do recorte. Chave SHA-256 de uma tupla natural ordenada em JSON.
+    columns:
+      - name: geography_key
+        data_type: varchar
+        data_tests: [unique, not_null]
+      - name: estado
+        description: Componente da chave natural.
+        data_tests: [not_null]
+      - name: sub_regiao
+        description: Componente da chave natural.
+        data_tests: [not_null]
+  - name: dim_client
+    description: Dimensão client do recorte. Chave SHA-256 de uma tupla natural ordenada em JSON.
+    columns:
+      - name: client_key
+        data_type: varchar
+        data_tests: [unique, not_null]
+      - name: cliente
+        description: Componente da chave natural.
+        data_tests: [not_null]
+  - name: dim_modality
+    description: Dimensão modality do recorte. Chave SHA-256 de uma tupla natural ordenada em JSON.
+    columns:
+      - name: modality_key
+        data_type: varchar
+        data_tests: [unique, not_null]
+      - name: modalidade
+        description: Componente da chave natural.
+        data_tests: [not_null]
+  - name: dim_risk
+    description: Dimensão risk do recorte. Chave SHA-256 de uma tupla natural ordenada em JSON.
+    columns:
+      - name: risk_key
+        data_type: varchar
+        data_tests: [unique, not_null]
+      - name: regime_risco
+        description: Componente da chave natural.
+        data_tests: [not_null]
+      - name: risco
+        description: Componente da chave natural. Nulo em 2025, distinto de N/D.
+  - name: fct_credit_monthly
+    description: Uma observação mensal publicada do SCR. Medidas e linhagem preservadas.
+    columns:
+      - name: credit_key
+        data_type: varchar
+        data_tests: [unique, not_null]
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: geography_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_geography')
+                field: geography_key
+      - name: client_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_client')
+                field: client_key
+      - name: modality_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_modality')
+                field: modality_key
+      - name: risk_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_risk')
+                field: risk_key
+      - name: operacoes
+        description: Valor preservado do modelo intermediate.
+      - name: carteira
+        description: Valor preservado do modelo intermediate.
+      - name: a_vencer_ate_90_dias
+        description: Valor preservado do modelo intermediate.
+      - name: a_vencer_de_91_a_360_dias
+        description: Valor preservado do modelo intermediate.
+      - name: a_vencer_de_361_a_1080_dias
+        description: Valor preservado do modelo intermediate.
+      - name: a_vencer_de_1081_a_1800_dias
+        description: Valor preservado do modelo intermediate.
+      - name: a_vencer_de_1801_a_5400_dias
+        description: Valor preservado do modelo intermediate.
+      - name: a_vencer_acima_de_5400_dias
+        description: Valor preservado do modelo intermediate.
+      - name: vencido_acima_de_15_dias
+        description: Valor preservado do modelo intermediate.
+      - name: carteira_a_vencer
+        description: Valor preservado do modelo intermediate.
+      - name: residuo
+        description: Valor preservado do modelo intermediate.
+      - name: residuo_absoluto
+        description: Valor preservado do modelo intermediate.
+      - name: residuo_relativo
+        description: Valor preservado do modelo intermediate. Nulo quando carteira é zero.
+      - name: residuo_nao_zero
+        description: Valor preservado do modelo intermediate.
+      - name: residuo_acima_0_04
+        description: Valor preservado do modelo intermediate.
+      - name: risco_fora_regime
+        description: Valor preservado do modelo intermediate.
+      - name: geografia_nao_identificada
+        description: Valor preservado do modelo intermediate.
+      - name: modalidade_nao_identificada
+        description: Valor preservado do modelo intermediate.
+      - name: bloco_agregado_a_investigar
+        description: Valor preservado do modelo intermediate.
+      - name: elegivel_faixa_historica
+        description: Valor preservado do modelo intermediate.
+      - name: elegivel_total_nacional
+        description: Valor preservado do modelo intermediate.
+      - name: comparavel_entre_regimes
+        description: Valor preservado do modelo intermediate.
+      - name: silver_path
+        description: Linhagem da partição ou do manifesto.
+      - name: silver_sha256
+        description: Linhagem da partição ou do manifesto.
+      - name: bronze_sha256
+        description: Linhagem da partição ou do manifesto.
+      - name: input_sha256
+        description: Linhagem da partição ou do manifesto.

@@ -1,0 +1,9 @@
+name: brazil_credit
+version: '1.0.0'
+config-version: 2
+profile: brazil_credit
+model-paths: [models]
+test-paths: [tests]
+models:
+  brazil_credit:
+    +materialized: view

@@ -1,0 +1,55 @@
+version: 2
+sources:
+  - name: sgs_silver
+    schema: sgs_silver
+    tables:
+      - name: observations
+      - name: eligibility
+models:
+  - name: stg_sgs_observations
+    description: Observações mensais selecionadas pelo manifesto oficial, sem conversão.
+  - name: int_sgs_enriched
+    description: Chaves determinísticas, legado e recorte candidato.
+  - name: int_sgs_quality
+    description: Flags de nulo, zero, intervalo e disponibilidade.
+  - name: dim_sgs_series
+    description: Um membro por código e respectiva política de elegibilidade.
+    columns:
+      - name: series_key
+        data_tests: [not_null, unique]
+      - name: series_code
+        data_tests: [not_null, unique]
+  - name: dim_sgs_date
+    description: Competências efetivamente observadas em pelo menos uma série.
+    columns:
+      - name: date_key
+        data_tests: [not_null, unique]
+      - name: competence
+        data_tests: [not_null, unique]
+  - name: fct_sgs_monthly
+    description: Uma observação por série e competência no manifesto.
+    columns:
+      - name: observation_key
+        data_tests: [not_null, unique]
+      - name: series_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sgs_series')
+                field: series_key
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sgs_date')
+                field: date_key
+      - name: value
+        data_type: decimal(38,12)
+      - name: available_at
+        description: Instante comprovado de publicação. Nulo quando desconhecido.
+      - name: observation_version
+        data_tests: [not_null]
+      - name: silver_manifest_sha256
+        data_tests: [not_null]

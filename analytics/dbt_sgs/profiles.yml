@@ -1,0 +1,9 @@
+brazil_credit_sgs:
+  target: local
+  outputs:
+    local: &local
+      type: duckdb
+      path: "{{ env_var('SGS_DUCKDB_PATH') }}"
+      schema: analytics
+      threads: 2
+    docker: *local

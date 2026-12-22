@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "description": "Política de autorização de manifestos Silver. Separa integridade, contrato, elegibilidade metodológica, processamento e publicação.",
+  "checks": ["integrity", "contract", "lineage", "quality"],
+  "environments": {
+    "official": {
+      "origins": ["approved_incremental"],
+      "purpose": "local_only",
+      "publication": {"azure": "disabled", "local": "state_published"}
+    },
+    "isolated_test": {
+      "origins": ["fixture"],
+      "purpose": "isolated_test",
+      "publication": {"azure": "forbidden", "local": "isolated_root_only"},
+      "required_path_part": "fixtures",
+      "allowed_local_prefixes": [["published"], ["analytics", "published"]],
+      "forbidden_variables": [
+        "AZURE_CLIENT_ID", "AZURE_TENANT_ID", "AZURE_CLIENT_SECRET", "AZURE_CLIENT_CERTIFICATE_PATH",
+        "AZURE_STORAGE_CONNECTION_STRING", "AZURE_STORAGE_KEY", "AZURE_STORAGE_SAS_TOKEN"
+      ]
+    }
+  },
+  "sources": {
+    "scr": {
+      "processing": {"approved_incremental": "authorized", "fixture": "authorized"},
+      "eligibility": {
+        "publishable": ["mart_data_coverage", "mart_data_quality_monthly"],
+        "blocked": "Métricas financeiras e série de previsão conforme analytics/metrics.v1.yaml",
+        "automatic_promotion": false
+      }
+    },
+    "sgs": {
+      "processing": {"approved_incremental": "authorized", "fixture": "authorized"},
+      "eligibility": {
+        "statuses": {
+          "mart_sgs_credit_stock": "eligible_descriptive",
+          "mart_sgs_credit_conditions": "eligible",
+          "mart_sgs_economic_context": "eligible_descriptive",
+          "mart_sgs_reconciliation": "diagnostic",
+          "mart_sgs_data_quality": "eligible",
+          "mart_sgs_forecast_dataset": "candidate_only"
+        },
+        "point_in_time": "blocked",
+        "prospective": "blocked",
+        "automatic_promotion": false
+      }
+    }
+  }
+}

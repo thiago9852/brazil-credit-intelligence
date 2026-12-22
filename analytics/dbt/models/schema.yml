@@ -1,0 +1,114 @@
+version: 2
+models:
+  - name: stg_scr_credit
+    description: Uma linha por chave candidata Silver, com medidas decimais na unidade original.
+    columns:
+      - name: cliente
+        data_type: varchar
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [PF, PJ]
+      - name: risco
+        description: Categoria de origem. O nulo de 2025 permanece distinto de N/D.
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [AA-C, D-H, N/D]
+      - name: data_base
+        data_type: integer
+        data_tests: [not_null]
+      - name: competencia
+        data_type: date
+        data_tests: [not_null]
+      - name: estado
+        data_type: varchar
+        data_tests: [not_null]
+      - name: sub_regiao
+        data_type: varchar
+        data_tests: [not_null]
+      - name: modalidade
+        data_type: varchar
+        data_tests: [not_null]
+      - name: operacoes
+        data_type: bigint
+        data_tests: [not_null]
+      - name: carteira
+        data_type: decimal(34,2)
+        data_tests: [not_null]
+      - name: a_vencer_ate_90_dias
+        data_type: decimal(34,2)
+        data_tests: [not_null]
+      - name: a_vencer_de_91_a_360_dias
+        data_type: decimal(34,2)
+        data_tests: [not_null]
+      - name: a_vencer_de_361_a_1080_dias
+        data_type: decimal(34,2)
+        data_tests: [not_null]
+      - name: a_vencer_de_1081_a_1800_dias
+        data_type: decimal(34,2)
+        data_tests: [not_null]
+      - name: a_vencer_de_1801_a_5400_dias
+        data_type: decimal(34,2)
+        data_tests: [not_null]
+      - name: a_vencer_acima_de_5400_dias
+        data_type: decimal(34,2)
+        data_tests: [not_null]
+      - name: vencido_acima_de_15_dias
+        data_type: decimal(34,2)
+        data_tests: [not_null]
+      - name: silver_path
+        data_type: varchar
+        data_tests: [not_null]
+      - name: silver_sha256
+        data_type: varchar
+        data_tests: [not_null]
+      - name: bronze_sha256
+        data_type: varchar
+        data_tests: [not_null]
+      - name: input_sha256
+        data_type: varchar
+        data_tests: [not_null]
+  - name: int_credit_enriched
+    description: Medidas originais, componentes financeiros, geografia e elegibilidade.
+    columns:
+      - name: ano
+        data_type: smallint
+      - name: mes
+        data_type: tinyint
+      - name: chave_geografica
+        description: Combinação UF e sub-região com separador.
+      - name: regime_risco
+        description: Regime observado por competência.
+      - name: carteira_a_vencer
+        data_type: decimal(38,2)
+      - name: residuo
+        data_type: decimal(38,2)
+      - name: bloco_agregado_a_investigar
+        description: Marca categoria não identificada de geografia ou modalidade.
+      - name: geografia_nao_identificada
+        data_type: boolean
+      - name: modalidade_nao_identificada
+        data_type: boolean
+      - name: elegivel_faixa_historica
+        data_type: boolean
+      - name: elegivel_total_nacional
+        data_type: boolean
+      - name: comparavel_entre_regimes
+        data_type: boolean
+  - name: int_credit_quality
+    description: Alertas diagnósticos por linha, sem ajustar o saldo.
+    columns:
+      - name: residuo_absoluto
+        data_type: decimal(38,2)
+      - name: residuo_relativo
+        data_type: decimal(38,8)
+        description: Razão diagnóstica. Nula para carteira zero.
+      - name: residuo_acima_0_04
+        data_type: boolean
+      - name: residuo_nao_zero
+        data_type: boolean
+      - name: risco_fora_regime
+        data_type: boolean

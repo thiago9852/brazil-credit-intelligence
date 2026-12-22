@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "source": "sgs",
+  "series": {
+    "4390": {
+      "name": "Selic acumulada",
+      "descriptive": "eligible",
+      "business": "eligible",
+      "target": "blocked",
+      "feature": "conditional",
+      "point_in_time": "blocked",
+      "comparability": "Comparações dentro do conceito da série, sujeitas a revisão e período homogêneo."
+    },
+    "20539": {
+      "name": "Carteira total",
+      "descriptive": "eligible",
+      "business": "conditional",
+      "target": "conditional",
+      "feature": "blocked",
+      "point_in_time": "blocked",
+      "comparability": "Legado apenas diagnóstico. Corte mar/2007–out/2026 candidato, com ressalvas de revisão."
+    },
+    "20540": {
+      "name": "Carteira PJ",
+      "descriptive": "eligible",
+      "business": "eligible",
+      "target": "conditional",
+      "feature": "conditional",
+      "point_in_time": "blocked",
+      "comparability": "Comparações dentro do conceito da série, sujeitas a revisão e período homogêneo."
+    },
+    "20541": {
+      "name": "Carteira PF",
+      "descriptive": "eligible",
+      "business": "eligible",
+      "target": "conditional",
+      "feature": "conditional",
+      "point_in_time": "blocked",
+      "comparability": "Comparações dentro do conceito da série, sujeitas a revisão e período homogêneo."
+    },
+    "20542": {
+      "name": "Recursos livres",
+      "descriptive": "eligible",
+      "business": "eligible",
+      "target": "conditional",
+      "feature": "conditional",
+      "point_in_time": "blocked",
+      "comparability": "Comparações dentro do conceito da série, sujeitas a revisão e período homogêneo."
+    },
+    "20593": {
+      "name": "Recursos direcionados",
+      "descriptive": "eligible",
+      "business": "eligible",
+      "target": "conditional",
+      "feature": "conditional",
+      "point_in_time": "blocked",
+      "comparability": "Comparações dentro do conceito da série, sujeitas a revisão e período homogêneo."
+    },
+    "20714": {
+      "name": "Taxa média de juros",
+      "descriptive": "eligible",
+      "business": "eligible",
+      "target": "blocked",
+      "feature": "conditional",
+      "point_in_time": "blocked",
+      "comparability": "Comparações dentro do conceito da série, sujeitas a revisão e período homogêneo."
+    },
+    "21082": {
+      "name": "Inadimplência oficial",
+      "descriptive": "eligible",
+      "business": "eligible",
+      "target": "conditional",
+      "feature": "conditional",
+      "point_in_time": "blocked",
+      "comparability": "Comparações dentro do conceito da série, sujeitas a revisão e período homogêneo."
+    },
+    "24364": {
+      "name": "IBC-Br ajustado",
+      "descriptive": "eligible",
+      "business": "conditional",
+      "target": "blocked",
+      "feature": "conditional",
+      "point_in_time": "blocked",
+      "comparability": "Base 2022 e revisões sazonais exigem controle de versões."
+    }
+  }
+}

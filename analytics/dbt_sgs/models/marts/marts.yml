@@ -1,0 +1,32 @@
+version: 2
+models:
+  - name: mart_sgs_credit_stock
+    description: Estoques nominais e variações no calendário.
+    columns:
+      - name: observation_key
+        data_tests: [not_null, unique]
+  - name: mart_sgs_credit_conditions
+    description: Taxas oficiais e variações em pontos percentuais.
+    columns:
+      - name: observation_key
+        data_tests: [not_null, unique]
+  - name: mart_sgs_economic_context
+    description: Selic mensal e IBC-Br na base vigente.
+    columns:
+      - name: observation_key
+        data_tests: [not_null, unique]
+  - name: mart_sgs_reconciliation
+    description: Diferenças diagnósticas e versões dos componentes.
+    columns:
+      - name: competence
+        data_tests: [not_null, unique]
+  - name: mart_sgs_data_quality
+    description: Cobertura e alertas por série no snapshot.
+    columns:
+      - name: series_code
+        data_tests: [not_null, unique]
+  - name: mart_sgs_forecast_dataset
+    description: Candidato retrospectivo univariado com valores revisados.
+    columns:
+      - name: competence
+        data_tests: [not_null, unique]

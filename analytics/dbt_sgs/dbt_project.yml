@@ -1,0 +1,7 @@
+name: brazil_credit_sgs
+version: '1.0.0'
+config-version: 2
+profile: brazil_credit_sgs
+models:
+  brazil_credit_sgs:
+    +materialized: table

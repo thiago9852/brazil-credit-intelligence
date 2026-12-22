@@ -1,0 +1,9 @@
+version: 2
+sources:
+  - name: silver
+    description: Partições Silver selecionadas e verificadas pelo executor.
+    schema: silver
+    tables:
+      - name: scr_credit
+      - name: expected
+        description: Contagens e alertas esperados por competência no manifesto.

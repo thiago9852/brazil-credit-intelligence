@@ -1,0 +1,38 @@
+version: 2
+models:
+  - name: mart_data_quality_monthly
+    description: Diagnósticos de reconciliação por competência disponível na unidade original. Alertas descrevem as linhas publicadas.
+    columns:
+      - name: competencia
+        data_tests: [not_null, unique]
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: registros
+        data_tests: [not_null]
+      - name: alertas
+        description: Registros com resíduo absoluto estritamente acima de 0,04.
+        data_tests: [not_null]
+      - name: taxa_alertas
+        description: Razão entre alertas e registros agregados na competência.
+      - name: input_sha256
+        data_tests: [not_null]
+  - name: mart_data_coverage
+    description: Calendário de 83 competências com estado de disponibilidade por manifesto.
+    columns:
+      - name: competencia
+        data_tests: [not_null, unique]
+      - name: disponibilidade
+        description: available, no_new_data ou not_queried.
+        data_tests: [not_null]
+      - name: registros
+        description: Contagem publicada. Nula quando a competência está ausente.
+      - name: ano_completo
+        description: Verdadeiro com 12 competências disponíveis no ano.
+        data_tests: [not_null]
+      - name: input_sha256
+        data_tests: [not_null]
