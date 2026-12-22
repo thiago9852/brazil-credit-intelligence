@@ -35,3 +35,7 @@ flowchart LR
 ```
 
 Os três DAGs usam `schedule=None`. As setas representam a finalidade de cada trilha. O ensaio sintético dos serviços confirmou carregamento dos três DAGs, sem disparos automáticos. A reprodução do relatório histórico e a disponibilização do modelo dependem dos artefatos correspondentes. [Demonstração local](../REPRODUCAO.md) · [Proveniência](../../PROVENIENCIA.md)
+
+## Créditos dos ícones
+
+Os ícones identificam os componentes do fluxo. As marcas pertencem a seus respectivos titulares. [Python Software Foundation](https://www.python.org/community/logos/) · [Apache Airflow](https://airflow.apache.org/community/resources/) · [Microsoft Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/icons/) · [Microsoft Fabric e Power BI](https://learn.microsoft.com/en-us/fabric/fundamentals/icons)
