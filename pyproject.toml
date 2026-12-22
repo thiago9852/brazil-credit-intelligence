@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools==84.1.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brazil-credit-intelligence"
+version = "0.1.0"
+description = "Plataforma educacional de dados públicos do SCR por sub-região"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "requests==2.34.2",
+    "urllib3==2.8.0",
+    "azure-storage-blob==12.31.1",
+    "azure-identity==1.27.0",
+    "numpy==2.4.4",
+    "pandas==2.3.3",
+    "pyarrow==26.0.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.1.1"]
+analytics = ["duckdb==1.5.5", "dbt-core==1.12.6", "dbt-duckdb==1.11.1"]
+
+[tool.setuptools.packages.find]
+include = ["src", "src.*"]
+
+[tool.setuptools.package-data]
+"src.analytics" = ["metrics.v1.yaml", "sgs_metrics.v2.json"]
+"src.orchestration" = ["manifest_policy.v1.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: usa um container Azure real mediante autorização"]
