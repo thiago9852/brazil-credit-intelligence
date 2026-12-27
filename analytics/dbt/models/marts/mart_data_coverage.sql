@@ -2,8 +2,17 @@
 {% set metrics = eligible_metrics('mart_data_coverage') %}
 
 with calendar as (
+    {% if var("analytical_snapshot") == "public_local" %}
+    select cast(month as date) as competencia
+    from (
+        select min(competencia) as first_month, max(competencia) as last_month
+        from {{ ref('mart_data_quality_monthly') }}
+    ) bounds
+    cross join lateral generate_series(first_month, last_month, interval 1 month) as months(month)
+    {% else %}
     select cast(value as date) as competencia
     from generate_series(date '2020-01-01', date '2026-11-01', interval 1 month) as months(value)
+    {% endif %}
 ), coverage as (
     select c.competencia, q.date_key, q.registros, q.silver_path, q.silver_sha256, q.bronze_sha256,
         '{{ var("input_sha256") }}' as input_sha256,

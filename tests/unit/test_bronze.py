@@ -62,12 +62,14 @@ def test_backfill_failure_leaves_no_published_manifest(tmp_path, monkeypatch, in
 
 
 def test_azure_manifest_written_last_and_only_for_approved_hash(tmp_path, monkeypatch):
+    from src.storage.azure_blob import AzureBlobStorage
+
     monkeypatch.setattr(scr, "request_month", Mock(return_value=response(202601)))
     manifest = bronze.ingest(tmp_path, "backfill", 202601, 202601)
     plan = bronze.publication_plan(tmp_path, manifest)
     storage = Mock()
     connect = Mock(return_value=nullcontext(storage))
-    monkeypatch.setattr(bronze.AzureBlobStorage, "from_env", connect)
+    monkeypatch.setattr(AzureBlobStorage, "from_env", connect)
     with pytest.raises(ValueError, match="aprovado"):
         bronze.publish(tmp_path, manifest, "other")
     connect.assert_not_called()

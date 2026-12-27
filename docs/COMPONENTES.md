@@ -15,4 +15,4 @@ O consumidor local usa `BCI_API_TRACKING` para a URL do Tracking. A consulta do 
 
 ## Escopo dos testes
 
-O [guia de reprodução](REPRODUCAO.md) executa a suíte local de 77 testes. O repositório também contém testes complementares sob [tests](../tests). Eles podem ser selecionados explicitamente em um ambiente com as dependências do componente. As receitas operacionais Docker, as credenciais, os snapshots privados e os modelos serializados permanecem fora do repositório público.
+O [guia de reprodução](REPRODUCAO.md) executa a suíte local de 77 testes. A pasta [tests](../tests) reúne verificações complementares. O [Compose público](../compose.public.yml) tem perfis locais para executar a atualização BCB com Airflow e iniciar o Tracking MLflow. As credenciais operacionais, os snapshots privados e os modelos serializados permanecem fora da distribuição.

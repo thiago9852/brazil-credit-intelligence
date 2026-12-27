@@ -1,0 +1,163 @@
+services:
+  airflow-db:
+    profiles: [airflow]
+    image: ${BCI_PUBLIC_POSTGRES_IMAGE:-bci-public-postgres:16.16-alpine3.24}
+    platform: linux/amd64
+    build:
+      context: infrastructure/postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_DB: airflow
+      POSTGRES_PASSWORD: ${BCI_PUBLIC_AIRFLOW_DB_PASSWORD:?gere o arquivo de configuração local}
+    volumes:
+      - airflow-db:/var/lib/postgresql/data
+    networks: [airflow-db]
+    healthcheck:
+      test: [CMD, pg_isready, -U, airflow, -d, airflow]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  airflow:
+    profiles: [airflow]
+    image: ${BCI_PUBLIC_AIRFLOW_IMAGE:-bci-public-airflow:3.4.1}
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: infrastructure/Orchestration.Dockerfile
+      additional_contexts:
+        bci_analytics_base: service:analytics-build-base
+        bci_airflow_base: service:airflow-build-base
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+    entrypoint: [/usr/bin/dumb-init, --single-child, --, /bin/bash, /opt/airflow/public-start.sh]
+    environment:
+      PYTHONPATH: /opt/airflow/project
+      PYTHONDONTWRITEBYTECODE: '1'
+      BCI_ANALYTICS_PYTHON: /opt/bci-analytics/bin/python3.14
+      BCI_PUBLIC_ROOT: /opt/airflow/state/public
+      BCI_PUBLIC_AIRFLOW_UI_PASSWORD: ${BCI_PUBLIC_AIRFLOW_UI_PASSWORD:?gere o arquivo de configuração local}
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${BCI_PUBLIC_AIRFLOW_DB_PASSWORD}@airflow-db/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__PARALLELISM: '1'
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/public_dags
+      AIRFLOW__CORE__AUTH_MANAGER: airflow.api_fastapi.auth.managers.simple.simple_auth_manager.SimpleAuthManager
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: bci:admin
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow/state/users.json
+      AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES: '1'
+      AIRFLOW__API__WORKERS: '1'
+      AIRFLOW__API__SECRET_KEY: ${BCI_PUBLIC_AIRFLOW_API_SECRET:?gere o arquivo de configuração local}
+      AIRFLOW__API_AUTH__JWT_SECRET: ${BCI_PUBLIC_AIRFLOW_JWT:?gere o arquivo de configuração local}
+      AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://127.0.0.1:8080/execution/
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      DBT_SEND_ANONYMOUS_USAGE_STATS: 'false'
+    volumes:
+      - airflow-state:/opt/airflow/state
+      - airflow-logs:/opt/airflow/logs
+    networks: [airflow-db, bcb-access]
+    ports: ['127.0.0.1:18088:8080']
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import json, sys;
+          from urllib.request import urlopen;
+          state = json.load(urlopen('http://127.0.0.1:8080/api/v2/monitor/health', timeout=4));
+          sys.exit(any(state[name]['status'] != 'healthy' for name in ('metadatabase', 'scheduler', 'dag_processor')))
+      start_period: 120s
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    stop_grace_period: 120s
+
+  analytics-build-base:
+    profiles: [build-only]
+    platform: linux/amd64
+    network_mode: none
+    entrypoint: [/bin/true]
+    build:
+      context: .
+      dockerfile: infrastructure/Analytics.Dockerfile
+      target: with-pip
+
+  airflow-build-base:
+    profiles: [build-only]
+    platform: linux/amd64
+    network_mode: none
+    entrypoint: [/bin/true]
+    build:
+      context: .
+      dockerfile: infrastructure/Airflow.Dockerfile
+
+  tracking-db:
+    profiles: [tracking]
+    image: ${BCI_PUBLIC_POSTGRES_IMAGE:-bci-public-postgres:16.16-alpine3.24}
+    platform: linux/amd64
+    build:
+      context: infrastructure/postgres
+    environment:
+      POSTGRES_USER: mlflow
+      POSTGRES_DB: mlflow
+      POSTGRES_PASSWORD_FILE: /run/secrets/tracking_password
+    secrets: [tracking_password]
+    volumes:
+      - tracking-db:/var/lib/postgresql/data
+    networks: [tracking-db]
+    healthcheck:
+      test: [CMD, pg_isready, -U, mlflow, -d, mlflow]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  tracking:
+    profiles: [tracking]
+    image: ${BCI_PUBLIC_TRACKING_IMAGE:-bci-public-tracking:3.18.1}
+    platform: linux/amd64
+    build:
+      context: infrastructure/mlflow
+    depends_on:
+      tracking-db:
+        condition: service_healthy
+    environment:
+      MLFLOW_ENABLE_TELEMETRY: 'false'
+      MLFLOW_SERVER_ENABLE_JOB_EXECUTION: 'false'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MLFLOW_SERVER_X_FRAME_OPTIONS: DENY
+    secrets: [tracking_password]
+    volumes:
+      - tracking-artifacts:/artifacts
+    networks: [tracking-db, tracking-ui]
+    ports: ['127.0.0.1:5000:5000']
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      start_period: 240s
+      interval: 5s
+      timeout: 5s
+      retries: 6
+    stop_grace_period: 90s
+
+volumes:
+  airflow-db:
+  airflow-state:
+  airflow-logs:
+  tracking-db:
+  tracking-artifacts:
+
+networks:
+  airflow-db:
+    internal: true
+  tracking-db:
+    internal: true
+  bcb-access: {}
+  tracking-ui: {}
+
+secrets:
+  tracking_password:
+    file: ${BCI_PUBLIC_TRACKING_PASSWORD_FILE:?gere o arquivo de configuração local}

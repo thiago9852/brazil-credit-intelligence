@@ -8,6 +8,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-006B62?style=for-the-badge&logo=fastapi&logoColor=white)](src/api)
 [![Azure Blob](https://img.shields.io/badge/Azure_Blob-005EA2?style=for-the-badge)](docs/architecture/PIPELINE.md)
 [![Power BI](https://img.shields.io/badge/Power_BI-76550B?style=for-the-badge)](bi)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](compose.public.yml)
 
 **Painel de crédito para uma instituição financeira fictícia.** Mostra como evoluem o saldo da carteira e as condições do crédito no Brasil a partir de dados públicos do Banco Central.
 
@@ -33,7 +34,9 @@ A **Bronze** guarda o JSON de origem. A **Silver** valida contratos e gera Parqu
 
 ## Como rodar
 
-**Ambiente validado** · Windows x64, PowerShell, Git e CPython 3.14.0 de 64 bits com o launcher `py`. A instalação baixa dependências do PyPI. A demonstração usa uma observação sintética e roda sem Azure, Docker ou credenciais.
+### Atualizar dados do Banco Central
+
+No Windows x64, use PowerShell, Git e CPython 3.14.0 de 64 bits com o launcher `py`. Este perfil consulta o SCR por sub-região e a série SGS 20539, valida as duas fontes e guarda os resultados Bronze, Silver e Gold em uma raiz local. O processamento usa dbt e DuckDB e dispensa conta Azure.
 
 ```powershell
 git clone https://github.com/thiago9852/brazil-credit-intelligence.git
@@ -47,11 +50,17 @@ $python = Join-Path $work "venv/Scripts/python.exe"
 & $python -I -m pip --isolated install --index-url https://pypi.org/simple -r requirements-build.txt
 & $python -I -m pip --isolated install --index-url https://pypi.org/simple --require-hashes -r requirements-dev-windows-py314.lock
 & $python -I -m pip check
-& $python -B -m examples.sgs_demo --output "$work/sgs"
-Get-Content -LiteralPath "$work/sgs/summary.json"
+& $python -B -m src.orchestration.public_refresh --root "$work/bcb" --start 2026-09 --through 2026-09
+Get-Content -LiteralPath "$work/bcb/latest.json"
 ```
 
-O resumo deve mostrar `dataset: synthetic`, **1 observação, 12 modelos e 33 testes dbt aprovados**. O banco DuckDB fica em `$work/sgs/gold/sgs.duckdb`. [Guia de reprodução e testes](docs/REPRODUCAO.md) · [ZIP da edição com fixture SGS](https://github.com/thiago9852/brazil-credit-intelligence/releases/tag/v0.1.0)
+Reutilize a mesma raiz e o mesmo `--start` para atualizar. No ensaio, avançar `--through` para `2026-10` adicionou a competência de outubro. Use apenas períodos já divulgados nas duas fontes. O arquivo `latest.json` aponta para os Parquets, manifests e bancos DuckDB da versão concluída.
+
+[Perfil público e execução pelo Airflow](docs/PERFIL_BCB_LOCAL.md) · [Docker Compose para Airflow, PostgreSQL e MLflow](compose.public.yml)
+
+### Testar com fixture
+
+Com o mesmo ambiente Python, execute `& $python -B -m examples.sgs_demo --output "$work/sgs"`. O resumo em `$work/sgs/summary.json` mostra 1 observação sintética, 12 modelos e 33 testes dbt. [Guia de reprodução](docs/REPRODUCAO.md) · [ZIP da edição com fixture SGS](https://github.com/thiago9852/brazil-credit-intelligence/releases/tag/v0.1.0)
 
 ## Decisões e trade-offs
 
@@ -63,7 +72,7 @@ O resumo deve mostrar `dataset: synthetic`, **1 observação, 12 modelos e 33 te
 
 1. **Mercado.** Em outubro de 2026, o saldo total da carteira foi de **R$ 7,47 trilhões nominais**, com alta de **7,83% em 12 meses**. A inadimplência SGS era de **5,10%**.
 2. **Forecasting.** Na avaliação retrospectiva de novembro de 2025 a outubro de 2026, o Holt-Winters multiplicativo reduziu o **MAE primário em 68,38%** frente ao Naive. Esse MAE dá o mesmo peso a cada horizonte de um a três meses. [Avaliação final e métricas](docs/DATA_SCIENCE.md)
-3. **Reprodução.** A fixture SGS percorreu Bronze, Silver e Gold. A suíte local passou com **77 testes Python em fonte e 77 via wheel**, além dos **33 testes dbt** da demonstração.
+3. **Reprodução.** O perfil público processou dados reais das duas APIs até o Gold, preservou os arquivos na repetição de setembro e acrescentou outubro. Os dois projetos dbt executaram **23 modelos e 110 testes**. Os ensaios anteriores da distribuição registraram **77 testes Python em fonte e 77 via wheel**.
 
 Uma próxima avaliação poderia reconstruir as versões das séries disponíveis em cada origem para medir o efeito das revisões. A validação prospectiva acompanharia novas competências com previsões registradas antes da divulgação do saldo observado. A execução histórica dos notebooks e dos serviços depende dos recursos descritos no [guia dos componentes](docs/COMPONENTES.md).
 

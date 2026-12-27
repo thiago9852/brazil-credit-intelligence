@@ -8,6 +8,8 @@ where q.taxa_alertas is distinct from {{ diagnostic_ratio('q.alertas', 'q.regist
    or q.regime_risco is distinct from d.regime_risco
    or q.disponibilidade is distinct from 'available'
    or q.publication_status is distinct from 'eligible'
+{% if var("analytical_snapshot") != "public_local" %}
    or (q.competencia = date '2026-10-01' and
        (q.alertas <> 1385 or q.registros <> 1622 or q.residuo_liquido <> 1.99
        or q.soma_residuos_absolutos <> 146472.33))
+{% endif %}

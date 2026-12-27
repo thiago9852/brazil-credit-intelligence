@@ -20,5 +20,19 @@ where registros is distinct from expected_rows or date_key is distinct from expe
         when '{{ var("analytical_snapshot") }}' = 'incremental' and competencia = date '2026-11-01'
             then 'no_new_data' else 'not_queried' end)
 union all
+{% if var("analytical_snapshot") == "public_local" %}
+select observed.first_month
+from (
+    select count(*) as total, min(competencia) as first_month, max(competencia) as last_month from actual
+) observed
+cross join (
+    select min(competencia) as first_month, max(competencia) as last_month
+    from {{ ref('mart_data_quality_monthly') }}
+) expected
+where observed.first_month is distinct from expected.first_month
+   or observed.last_month is distinct from expected.last_month
+   or observed.total <> date_diff('month', expected.first_month, expected.last_month) + 1
+{% else %}
 select date '2026-11-01' from actual
 having count(*) <> 83 or min(competencia) <> date '2020-01-01' or max(competencia) <> date '2026-11-01'
+{% endif %}

@@ -112,6 +112,10 @@ def export(data: Path, warehouse: Path, gold: Path, snapshot: str, target: str =
                 raise ValueError("Código ou catálogo mudou durante a execução")
             tests = validate_dbt(artifacts, variables)
             lineage = {p.month: (p.relative, p.sha256, p.bronze_sha256, p.rows) for p in partitions}
+            coverage_months = 83
+            if snapshot == "public_local":
+                first, last = min(lineage), max(lineage)
+                coverage_months = 12 * (last // 100 - first // 100) + last % 100 - first % 100 + 1
             outputs = {}
             with duckdb.connect(str(database), read_only=True) as connection:
                 source = connection.execute(
@@ -131,7 +135,7 @@ def export(data: Path, warehouse: Path, gold: Path, snapshot: str, target: str =
                     table = connection.execute(
                         f"select {projection} from analytics.{model} order by competencia"
                     ).to_arrow_table()
-                    expected = len(partitions) if model == "mart_data_quality_monthly" else 83
+                    expected = len(partitions) if model == "mart_data_quality_monthly" else coverage_months
                     if table.num_rows != expected:
                         raise ValueError(f"Contagem incompatível: {model}")
                     seen = set()

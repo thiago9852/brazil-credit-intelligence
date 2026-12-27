@@ -1,5 +1,7 @@
 # Reprodução local
 
+O [perfil local do BCB](PERFIL_BCB_LOCAL.md) cobre coleta real do SCR e SGS 20539, atualização por competência, dbt, DuckDB e execução por Docker Compose.
+
 ## Requisitos
 
 PowerShell em Windows x64, CPython 3.14.0 de 64 bits com o launcher `py` e acesso ao PyPI na instalação. O instalador do parser dbt pode consultar sua distribuição oficial quando precisar preparar o wheel. Reserve espaço para o ambiente virtual e os resultados temporários. Execute os comandos na pasta extraída, onde estão o README e o `pyproject.toml`.

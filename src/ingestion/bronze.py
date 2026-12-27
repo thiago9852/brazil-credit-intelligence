@@ -13,7 +13,6 @@ import requests
 
 from src.ingestion.manifest import manifest_entries
 from src.ingestion.scr import encode_decimal, recover_month, write_once
-from src.storage.azure_blob import AzureBlobStorage, StorageError
 from src.validation.scr import EmptyResponse, months, validate_coverage
 
 REFERENCE = "reports/scr-20261130T204840-994c351b.json"
@@ -34,7 +33,7 @@ def verify_entries(root: Path, entries: dict[int, dict[str, Any]]) -> None:
 
 def ingest(
     root: Path, mode: str, start: int, end: int,
-    *, base: Path | None = None, refresh: bool = False,
+    *, base: Path | None = None, refresh: bool = False, reuse_unchanged: bool = False,
 ) -> Path:
     requested = months(start, end)
     started = datetime.now(UTC)
@@ -76,6 +75,10 @@ def ingest(
         validate_coverage(results, requested)
     if not results:
         raise ValueError("Nenhuma competência disponível para publicar")
+    if (reuse_unchanged and mode == "incremental" and base is not None and not unavailable
+            and results.keys() == entries.keys()
+            and all(row["sha256"] == entries[month]["sha256"] for month, row in results.items())):
+        return base
     manifest = {
         "schema_version": 1,
         "run_id": run_id,
@@ -118,6 +121,8 @@ def publish(root: Path, manifest: Path, approved_sha256: str) -> None:
     plan = publication_plan(root, manifest)
     if approved_sha256 != plan["manifest_sha256"]:
         raise ValueError("O SHA-256 aprovado não corresponde ao manifesto validado")
+    from src.storage.azure_blob import AzureBlobStorage
+
     with AzureBlobStorage.from_env() as storage:
         for name, checksum in sorted(plan["hashes"].items()):
             storage.upload(root / name, name, expected_sha256=checksum)
@@ -145,14 +150,20 @@ def main() -> int:
         if args.command == "plan":
             print(json_bytes(publication_plan(args.data_dir, args.manifest)).decode("utf-8"))
         elif args.command == "publish":
-            publish(args.data_dir, args.manifest, args.approved_sha256)
+            from src.storage.azure_blob import StorageError
+
+            try:
+                publish(args.data_dir, args.manifest, args.approved_sha256)
+            except StorageError as exc:
+                LOG.error("%s", exc)
+                return 1
         else:
             base = args.base
             if base is None and args.command == "incremental":
                 base = args.data_dir / REFERENCE
             print(ingest(args.data_dir, args.command, args.start, args.end,
                          base=base, refresh=args.refresh))
-    except (ValueError, TypeError, KeyError, OSError, requests.RequestException, StorageError) as exc:
+    except (ValueError, TypeError, KeyError, OSError, requests.RequestException) as exc:
         LOG.error("%s", exc)
         return 1
     return 0
